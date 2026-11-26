@@ -1,0 +1,128 @@
+\documentclass[12pt,a4paper]{extarticle}
+
+% Поддержка кириллицы и шрифтов
+\usepackage{fontspec}
+\usepackage{polyglossia}
+
+\setdefaultlanguage{russian}
+\setmainfont{DejaVu Serif}
+\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}
+
+% Отступы и полуторный интервал
+\usepackage{geometry}
+\geometry{
+    left=3cm,
+    right=1.5cm,
+    top=2cm,
+    bottom=2cm
+}
+
+\usepackage{indentfirst}
+\usepackage{setspace}
+\onehalfspacing
+
+% Работа с таблицами
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.2}
+
+% Подписи и ссылки
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+]{hyperref}
+
+\usepackage{caption}
+\captionsetup{
+    font={small,it}
+}
+
+% Управление расположением объектов
+\usepackage{float}
+
+% Вставка кратинок
+\usepackage{graphicx}
+
+% Расширенные математические символы
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Оформление списка источников
+\usepackage[
+    backend=biber,
+    style=numeric,
+    sorting=none
+]{biblatex}
+
+\addbibresource{references.bib}
+
+% Дополнительные команды
+\newcommand{\currentyear}{\number\year}
+
+% Титульный лист
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение высшего образования «Национальный исследовательский университет ИТМО»\\
+        Факультет программной инженерии и компьютерной техники
+
+        \vfill
+
+		\begin{spacing}{1.8}
+            {\Large
+                Предмет
+
+                \textbf{Лабораторная работа №0}
+
+                \textbf{«Название работы»}
+
+                \vspace{0.5cm}
+
+                Вариант №0.
+            }
+        \end{spacing}
+
+        \vfill
+    \end{center}
+
+    \begin{flushright}
+        Выполнил:\\
+        Фамилия Имя Отчество\\
+        группа номер
+        
+        \vspace{0.5cm}
+
+        Проверил:\\
+        Фамилия И.О. преподавателя
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        Санкт-Петербург, \currentyear
+    \end{center}
+\end{titlepage}
+
+% Оглавление
+\tableofcontents
+\clearpage
+
+% Задание
+\input{chapters/task}
+
+% Заключение
+\input{chapters/conclusion}
+
+% Список использованных источников
+\nocite{*}
+\printbibliography[
+    title={Список использованных источников},
+    heading=bibintoc
+]
+
+
+\end{document}
