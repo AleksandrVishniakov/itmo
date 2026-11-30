@@ -1,0 +1,402 @@
+\section{Минимизация булевой функции}
+
+\subsection{Таблица истинности}
+В таблице~\ref{tab:truth} для наглядности добавлены значения $A=(x_4x_50)_2$, $B=(x_1x_2x_3)_2$,
+их разность и значение $(x_4x_2x_3)_2$. Условие для безразличных наборов приоритетнее условия для единицы,
+поэтому $f=d$ на наборах $8, 9, 24, 25$, где $(x_4x_2x_3)_2 = 2$.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Таблица истинности функции $f$}
+    \label{tab:truth}
+    \small
+    \renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{|c|ccccc|c|c|c|c|c|}
+        \hline
+        $N$ & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $(x_4x_50)_{10}$ & $(x_1x_2x_3)_{10}$ & $A-B$ & $(x_4x_2x_3)_{10}$ & $f$ \\
+        \hline
+        0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
+        1 & 0 & 0 & 0 & 0 & 1 & 2 & 0 & 2 & 0 & 0 \\
+        2 & 0 & 0 & 0 & 1 & 0 & 4 & 0 & 4 & 4 & 0 \\
+        3 & 0 & 0 & 0 & 1 & 1 & 6 & 0 & 6 & 4 & 0 \\
+        4 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & -1 & 1 & 1 \\
+        5 & 0 & 0 & 1 & 0 & 1 & 2 & 1 & 1 & 1 & 1 \\
+        6 & 0 & 0 & 1 & 1 & 0 & 4 & 1 & 3 & 5 & 0 \\
+        7 & 0 & 0 & 1 & 1 & 1 & 6 & 1 & 5 & 5 & 0 \\
+        \hline
+        8 & 0 & 1 & 0 & 0 & 0 & 0 & 2 & -2 & 2 & d \\
+        9 & 0 & 1 & 0 & 0 & 1 & 2 & 2 & 0 & 2 & d \\
+        10 & 0 & 1 & 0 & 1 & 0 & 4 & 2 & 2 & 6 & 0 \\
+        11 & 0 & 1 & 0 & 1 & 1 & 6 & 2 & 4 & 6 & 0 \\
+        12 & 0 & 1 & 1 & 0 & 0 & 0 & 3 & -3 & 3 & 0 \\
+        13 & 0 & 1 & 1 & 0 & 1 & 2 & 3 & -1 & 3 & 1 \\
+        14 & 0 & 1 & 1 & 1 & 0 & 4 & 3 & 1 & 7 & 1 \\
+        15 & 0 & 1 & 1 & 1 & 1 & 6 & 3 & 3 & 7 & 0 \\
+        \hline
+        16 & 1 & 0 & 0 & 0 & 0 & 0 & 4 & -4 & 0 & 0 \\
+        17 & 1 & 0 & 0 & 0 & 1 & 2 & 4 & -2 & 0 & 1 \\
+        18 & 1 & 0 & 0 & 1 & 0 & 4 & 4 & 0 & 4 & 1 \\
+        19 & 1 & 0 & 0 & 1 & 1 & 6 & 4 & 2 & 4 & 0 \\
+        20 & 1 & 0 & 1 & 0 & 0 & 0 & 5 & -5 & 1 & 0 \\
+        21 & 1 & 0 & 1 & 0 & 1 & 2 & 5 & -3 & 1 & 0 \\
+        22 & 1 & 0 & 1 & 1 & 0 & 4 & 5 & -1 & 5 & 1 \\
+        23 & 1 & 0 & 1 & 1 & 1 & 6 & 5 & 1 & 5 & 1 \\
+        \hline
+        24 & 1 & 1 & 0 & 0 & 0 & 0 & 6 & -6 & 2 & d \\
+        25 & 1 & 1 & 0 & 0 & 1 & 2 & 6 & -4 & 2 & d \\
+        26 & 1 & 1 & 0 & 1 & 0 & 4 & 6 & -2 & 6 & 1 \\
+        27 & 1 & 1 & 0 & 1 & 1 & 6 & 6 & 0 & 6 & 1 \\
+        28 & 1 & 1 & 1 & 0 & 0 & 0 & 7 & -7 & 3 & 0 \\
+        29 & 1 & 1 & 1 & 0 & 1 & 2 & 7 & -5 & 3 & 0 \\
+        30 & 1 & 1 & 1 & 1 & 0 & 4 & 7 & -3 & 7 & 0 \\
+        31 & 1 & 1 & 1 & 1 & 1 & 6 & 7 & -1 & 7 & 1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Представление функции в аналитическом виде}
+Единице функция равна на наборах $0, 4, 5, 13, 14, 17, 18, 22, 23, 26, 27, 31$. Для каждого из них записываем конституенту единицы:
+
+{\small
+\begin{align*}
+    \text{КДНФ: } f ={}& \overline{x_1}\,\overline{x_2}\,\overline{x_3}\,\overline{x_4}\,\overline{x_5} \lor \overline{x_1}\,\overline{x_2}\,x_3\,\overline{x_4}\,\overline{x_5} \lor \overline{x_1}\,\overline{x_2}\,x_3\,\overline{x_4}\,x_5 \lor \\
+    & \overline{x_1}\,x_2\,x_3\,\overline{x_4}\,x_5 \lor \overline{x_1}\,x_2\,x_3\,x_4\,\overline{x_5} \lor x_1\,\overline{x_2}\,\overline{x_3}\,\overline{x_4}\,x_5 \lor \\
+    & x_1\,\overline{x_2}\,\overline{x_3}\,x_4\,\overline{x_5} \lor x_1\,\overline{x_2}\,x_3\,x_4\,\overline{x_5} \lor x_1\,\overline{x_2}\,x_3\,x_4\,x_5 \lor \\
+    & x_1\,x_2\,\overline{x_3}\,x_4\,\overline{x_5} \lor x_1\,x_2\,\overline{x_3}\,x_4\,x_5 \lor x_1\,x_2\,x_3\,x_4\,x_5
+\end{align*}}
+
+Нулю функция равна на наборах $1, 2, 3, 6, 7, 10, 11, 12, 15, 16, 19, 20, 21, 28, 29, 30$. Конституенты нуля:
+
+{\small
+\begin{align*}
+    \text{ККНФ: } f ={}& (x_1 \lor x_2 \lor x_3 \lor x_4 \lor \overline{x_5}) (x_1 \lor x_2 \lor x_3 \lor \overline{x_4} \lor x_5) \\
+    & (x_1 \lor x_2 \lor x_3 \lor \overline{x_4} \lor \overline{x_5}) (x_1 \lor x_2 \lor \overline{x_3} \lor \overline{x_4} \lor x_5) \\
+    & (x_1 \lor x_2 \lor \overline{x_3} \lor \overline{x_4} \lor \overline{x_5}) (x_1 \lor \overline{x_2} \lor x_3 \lor \overline{x_4} \lor x_5) \\
+    & (x_1 \lor \overline{x_2} \lor x_3 \lor \overline{x_4} \lor \overline{x_5}) (x_1 \lor \overline{x_2} \lor \overline{x_3} \lor x_4 \lor x_5) \\
+    & (x_1 \lor \overline{x_2} \lor \overline{x_3} \lor \overline{x_4} \lor \overline{x_5}) (\overline{x_1} \lor x_2 \lor x_3 \lor x_4 \lor x_5) \\
+    & (\overline{x_1} \lor x_2 \lor x_3 \lor \overline{x_4} \lor \overline{x_5}) (\overline{x_1} \lor x_2 \lor \overline{x_3} \lor x_4 \lor x_5) \\
+    & (\overline{x_1} \lor x_2 \lor \overline{x_3} \lor x_4 \lor \overline{x_5}) (\overline{x_1} \lor \overline{x_2} \lor \overline{x_3} \lor x_4 \lor x_5) \\
+    & (\overline{x_1} \lor \overline{x_2} \lor \overline{x_3} \lor x_4 \lor \overline{x_5}) (\overline{x_1} \lor \overline{x_2} \lor \overline{x_3} \lor \overline{x_4} \lor x_5)
+\end{align*}}
+
+
+\subsection{Минимизация методом Квайна --- Мак-Класки}
+
+\subsubsection{Единичное покрытие (МДНФ)}
+Безразличные наборы $8, 9, 24, 25$ доопределяем единицей и вместе с единичными наборами склеиваем попарно
+(кубы с соседними номерами групп по числу единиц). В таблице~\ref{tab:qmc1} отмечены кубы, вошедшие в склейку;
+неотмеченные кубы --- простые импликанты (столбец $Z(f)$).
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Нахождение простых импликант единичного покрытия}
+    \label{tab:qmc1}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{|r@{\ \ }l@{\ \ }c|r@{\ \ }l@{\ \ }l@{\ \ }c|r@{\ \ }l@{\ \ }l@{\ \ }c|l|}
+        \hline
+        \multicolumn{3}{c|}{$K^0(f)\cup N(f)$} & \multicolumn{4}{c|}{$K^1(f)$} & \multicolumn{4}{c|}{$K^2(f)$} & $Z(f)$ \\
+        \hline
+        1 & $00000$ & $\checkmark$ & 1 & $00\mathrm{X}00$ & 1-2 &  & 1 & $\mathrm{X}100\mathrm{X}$ & 4-9 &  & $01110$ \\
+        2 & $00100$ & $\checkmark$ & 2 & $0\mathrm{X}000$ & 1-3 &  & 2 & $110\mathrm{X}\mathrm{X}$ & 9-15 &  & $00\mathrm{X}00$ \\
+        3 & $01000$ & $\checkmark$ & 3 & $0010\mathrm{X}$ & 2-4 &  &  & & &  & $0\mathrm{X}000$ \\
+        4 & $00101$ & $\checkmark$ & 4 & $0100\mathrm{X}$ & 3-5 & $\checkmark$ &  & & &  & $0010\mathrm{X}$ \\
+        5 & $01001$ & $\checkmark$ & 5 & $\mathrm{X}1000$ & 3-8 & $\checkmark$ &  & & &  & $01\mathrm{X}01$ \\
+        6 & $10001$ & $\checkmark$ & 6 & $01\mathrm{X}01$ & 5-9 &  &  & & &  & $0\mathrm{X}101$ \\
+        7 & $10010$ & $\checkmark$ & 7 & $0\mathrm{X}101$ & 4-9 &  &  & & &  & $10\mathrm{X}10$ \\
+        8 & $11000$ & $\checkmark$ & 8 & $10\mathrm{X}10$ & 7-11 &  &  & & &  & $1\mathrm{X}001$ \\
+        9 & $01101$ & $\checkmark$ & 9 & $1100\mathrm{X}$ & 8-12 & $\checkmark$ &  & & &  & $1\mathrm{X}010$ \\
+        10 & $01110$ &  & 10 & $110\mathrm{X}0$ & 8-13 & $\checkmark$ &  & & &  & $1011\mathrm{X}$ \\
+        11 & $10110$ & $\checkmark$ & 11 & $1\mathrm{X}001$ & 6-12 &  &  & & &  & $11\mathrm{X}11$ \\
+        12 & $11001$ & $\checkmark$ & 12 & $1\mathrm{X}010$ & 7-13 &  &  & & &  & $1\mathrm{X}111$ \\
+        13 & $11010$ & $\checkmark$ & 13 & $\mathrm{X}1001$ & 5-12 & $\checkmark$ &  & & &  & $\mathrm{X}100\mathrm{X}$ \\
+        14 & $10111$ & $\checkmark$ & 14 & $1011\mathrm{X}$ & 11-14 &  &  & & &  & $110\mathrm{X}\mathrm{X}$ \\
+        15 & $11011$ & $\checkmark$ & 15 & $1101\mathrm{X}$ & 13-15 & $\checkmark$ &  & & &  &  \\
+        16 & $11111$ & $\checkmark$ & 16 & $110\mathrm{X}1$ & 12-15 & $\checkmark$ &  & & &  &  \\
+         & &  & 17 & $11\mathrm{X}11$ & 15-16 &  &  & & &  &  \\
+         & &  & 18 & $1\mathrm{X}111$ & 14-16 &  &  & & &  &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Куб $X100X$ состоит только из безразличных наборов и ничего не покрывает, поэтому в импликантную таблицу
+(таблица~\ref{tab:imp1}) он не входит. Безразличные наборы в столбцы тоже не включаем.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Импликантная таблица единичного покрытия}
+    \label{tab:imp1}
+    \footnotesize
+    \setlength{\tabcolsep}{2.6pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{|c|l|c|c|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+        & Куб & 0 & 4 & 5 & 13 & 14 & 17 & 18 & 22 & 23 & 26 & 27 & 31 \\
+        \hline
+        $A$ & $01110$ &  &  &  &  & $\times$ &  &  &  &  &  &  &  \\
+        $B$ & $00\mathrm{X}00$ & $\times$ & $\times$ &  &  &  &  &  &  &  &  &  &  \\
+        $C$ & $0\mathrm{X}000$ & $\times$ &  &  &  &  &  &  &  &  &  &  &  \\
+        $D$ & $0010\mathrm{X}$ &  & $\times$ & $\times$ &  &  &  &  &  &  &  &  &  \\
+        $E$ & $01\mathrm{X}01$ &  &  &  & $\times$ &  &  &  &  &  &  &  &  \\
+        $F$ & $0\mathrm{X}101$ &  &  & $\times$ & $\times$ &  &  &  &  &  &  &  &  \\
+        $G$ & $10\mathrm{X}10$ &  &  &  &  &  &  & $\times$ & $\times$ &  &  &  &  \\
+        $H$ & $1\mathrm{X}001$ &  &  &  &  &  & $\times$ &  &  &  &  &  &  \\
+        $I$ & $1\mathrm{X}010$ &  &  &  &  &  &  & $\times$ &  &  & $\times$ &  &  \\
+        $J$ & $1011\mathrm{X}$ &  &  &  &  &  &  &  & $\times$ & $\times$ &  &  &  \\
+        $K$ & $11\mathrm{X}11$ &  &  &  &  &  &  &  &  &  &  & $\times$ & $\times$ \\
+        $L$ & $1\mathrm{X}111$ &  &  &  &  &  &  &  &  & $\times$ &  &  & $\times$ \\
+        $M$ & $110\mathrm{X}\mathrm{X}$ &  &  &  &  &  &  &  &  &  & $\times$ & $\times$ &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Вершину $14$ покрывает только импликанта $A$, вершину $17$ --- только $H$, значит, они существенные и входят в ядро покрытия.
+Вычёркиваем их строки и столбцы $14$, $17$ и получаем таблицу~\ref{tab:imp2}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Упрощённая импликантная таблица}
+    \label{tab:imp2}
+    \footnotesize
+    \setlength{\tabcolsep}{2.6pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{|c|l|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+        & Куб & 0 & 4 & 5 & 13 & 18 & 22 & 23 & 26 & 27 & 31 \\
+        \hline
+        $B$ & $00\mathrm{X}00$ & $\times$ & $\times$ &  &  &  &  &  &  &  &  \\
+        $C$ & $0\mathrm{X}000$ & $\times$ &  &  &  &  &  &  &  &  &  \\
+        $D$ & $0010\mathrm{X}$ &  & $\times$ & $\times$ &  &  &  &  &  &  &  \\
+        $E$ & $01\mathrm{X}01$ &  &  &  & $\times$ &  &  &  &  &  &  \\
+        $F$ & $0\mathrm{X}101$ &  &  & $\times$ & $\times$ &  &  &  &  &  &  \\
+        $G$ & $10\mathrm{X}10$ &  &  &  &  & $\times$ & $\times$ &  &  &  &  \\
+        $I$ & $1\mathrm{X}010$ &  &  &  &  & $\times$ &  &  & $\times$ &  &  \\
+        $J$ & $1011\mathrm{X}$ &  &  &  &  &  & $\times$ & $\times$ &  &  &  \\
+        $K$ & $11\mathrm{X}11$ &  &  &  &  &  &  &  &  & $\times$ & $\times$ \\
+        $L$ & $1\mathrm{X}111$ &  &  &  &  &  &  & $\times$ &  &  & $\times$ \\
+        $M$ & $110\mathrm{X}\mathrm{X}$ &  &  &  &  &  &  &  & $\times$ & $\times$ &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Упростим таблицу дальше. Строки $C$ и $E$ лишние: покрываемые ими вершины входят в множества вершин строк
+$B$ и $F$ соответственно, а размерность кубов не больше. После их удаления вершины $0$ и $13$ покрываются
+только импликантами $B$ и $F$, то есть те становятся существенными. Вычёркиваем их и столбцы $0, 4, 5, 13$ и получаем
+таблицу~\ref{tab:imp3}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Импликантная таблица после упрощения}
+    \label{tab:imp3}
+    \footnotesize
+    \setlength{\tabcolsep}{2.6pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{|c|l|c|c|c|c|c|c|}
+        \hline
+        & Куб & 18 & 22 & 23 & 26 & 27 & 31 \\
+        \hline
+        $G$ & $10\mathrm{X}10$ & $\times$ & $\times$ &  &  &  &  \\
+        $I$ & $1\mathrm{X}010$ & $\times$ &  &  & $\times$ &  &  \\
+        $J$ & $1011\mathrm{X}$ &  & $\times$ & $\times$ &  &  &  \\
+        $K$ & $11\mathrm{X}11$ &  &  &  &  & $\times$ & $\times$ \\
+        $L$ & $1\mathrm{X}111$ &  &  & $\times$ &  &  & $\times$ \\
+        $M$ & $110\mathrm{X}\mathrm{X}$ &  &  &  & $\times$ & $\times$ &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Оставшуюся таблицу решаем методом Петрика. Условие покрытия всех вершин:
+\[
+    Y = (G \lor I)(G \lor J)(J \lor L)(I \lor M)(K \lor M)(K \lor L) = GLM \lor IJK \lor GIKL \lor GJKM \lor IJLM.
+\]
+Цена каждого варианта покрытия с учётом ядра $\{A, H, B, F\}$:
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Варианты покрытия}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        Вариант & $S^a$ & $S^b$ \\
+        \hline
+        $GLM$ & $28$ & $35$ \\
+        $IJK$ & $29$ & $36$ \\
+        $GIKL$ & $33$ & $41$ \\
+        $GJKM$ & $32$ & $40$ \\
+        $IJLM$ & $32$ & $40$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Минимальное покрытие --- $GLM$:
+\[
+    C_{\min}(f)=\left\{110\mathrm{X}\mathrm{X},\ 00\mathrm{X}00,\ 0\mathrm{X}101,\ 10\mathrm{X}10,\ 1\mathrm{X}001,\ 1\mathrm{X}111,\ 01110\right\}.
+\]
+Цена покрытия: $S^a=28$, $S^b=35$.
+Ему соответствует МДНФ:
+
+{\small
+\begin{align*}
+    f ={}& x_1\,x_2\,\overline{x_3} \lor \overline{x_1}\,\overline{x_2}\,\overline{x_4}\,\overline{x_5} \lor \overline{x_1}\,x_3\,\overline{x_4}\,x_5 \lor \\
+    & x_1\,\overline{x_2}\,x_4\,\overline{x_5} \lor x_1\,\overline{x_3}\,\overline{x_4}\,x_5 \lor x_1\,x_3\,x_4\,x_5 \lor \\
+    & \overline{x_1}\,x_2\,x_3\,x_4\,\overline{x_5}
+\end{align*}}
+
+
+\subsubsection{Нулевое покрытие (МКНФ)}
+Аналогично находим нулевое покрытие: склеиваем нулевые и безразличные наборы (таблица~\ref{tab:qmc0}).
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Нахождение простых имплицент нулевого покрытия}
+    \label{tab:qmc0}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.05}
+    \begin{tabular}{|r@{\ \ }l@{\ \ }c|r@{\ \ }l@{\ \ }l@{\ \ }c|r@{\ \ }l@{\ \ }l@{\ \ }c|l|}
+        \hline
+        \multicolumn{3}{c|}{$K^0(f)\cup N(f)$} & \multicolumn{4}{c|}{$K^1(f)$} & \multicolumn{4}{c|}{$K^2(f)$} & $Z(f)$ \\
+        \hline
+        1 & $00001$ & $\checkmark$ & 1 & $0001\mathrm{X}$ & 2-5 & $\checkmark$ & 1 & $00\mathrm{X}1\mathrm{X}$ & 1-12 &  & $\mathrm{X}0011$ \\
+        2 & $00010$ & $\checkmark$ & 2 & $000\mathrm{X}1$ & 1-5 & $\checkmark$ & 2 & $010\mathrm{X}\mathrm{X}$ & 4-14 &  & $111\mathrm{X}0$ \\
+        3 & $01000$ & $\checkmark$ & 3 & $00\mathrm{X}10$ & 2-6 & $\checkmark$ & 3 & $0\mathrm{X}01\mathrm{X}$ & 1-14 &  & $00\mathrm{X}1\mathrm{X}$ \\
+        4 & $10000$ & $\checkmark$ & 4 & $0100\mathrm{X}$ & 3-7 & $\checkmark$ & 4 & $0\mathrm{X}0\mathrm{X}1$ & 2-15 &  & $010\mathrm{X}\mathrm{X}$ \\
+        5 & $00011$ & $\checkmark$ & 5 & $010\mathrm{X}0$ & 3-8 & $\checkmark$ & 5 & $1\mathrm{X}\mathrm{X}00$ & 9-19 &  & $0\mathrm{X}01\mathrm{X}$ \\
+        6 & $00110$ & $\checkmark$ & 6 & $01\mathrm{X}00$ & 3-9 & $\checkmark$ & 6 & $\mathrm{X}100\mathrm{X}$ & 4-18 &  & $0\mathrm{X}0\mathrm{X}1$ \\
+        7 & $01001$ & $\checkmark$ & 7 & $0\mathrm{X}001$ & 1-7 & $\checkmark$ & 7 & $\mathrm{X}1\mathrm{X}00$ & 6-19 &  & $1\mathrm{X}\mathrm{X}00$ \\
+        8 & $01010$ & $\checkmark$ & 8 & $0\mathrm{X}010$ & 2-8 & $\checkmark$ & 8 & $0\mathrm{X}\mathrm{X}11$ & 13-24 &  & $\mathrm{X}100\mathrm{X}$ \\
+        9 & $01100$ & $\checkmark$ & 9 & $10\mathrm{X}00$ & 4-10 & $\checkmark$ & 9 & $11\mathrm{X}0\mathrm{X}$ & 18-26 &  & $\mathrm{X}1\mathrm{X}00$ \\
+        10 & $10100$ & $\checkmark$ & 10 & $1\mathrm{X}000$ & 4-11 & $\checkmark$ & 10 & $1\mathrm{X}10\mathrm{X}$ & 17-26 &  & $0\mathrm{X}\mathrm{X}11$ \\
+        11 & $11000$ & $\checkmark$ & 11 & $\mathrm{X}1000$ & 3-11 & $\checkmark$ &  & & &  & $11\mathrm{X}0\mathrm{X}$ \\
+        12 & $00111$ & $\checkmark$ & 12 & $0011\mathrm{X}$ & 6-12 & $\checkmark$ &  & & &  & $1\mathrm{X}10\mathrm{X}$ \\
+        13 & $01011$ & $\checkmark$ & 13 & $00\mathrm{X}11$ & 5-12 & $\checkmark$ &  & & &  &  \\
+        14 & $10011$ & $\checkmark$ & 14 & $0101\mathrm{X}$ & 8-13 & $\checkmark$ &  & & &  &  \\
+        15 & $10101$ & $\checkmark$ & 15 & $010\mathrm{X}1$ & 7-13 & $\checkmark$ &  & & &  &  \\
+        16 & $11001$ & $\checkmark$ & 16 & $0\mathrm{X}011$ & 5-13 & $\checkmark$ &  & & &  &  \\
+        17 & $11100$ & $\checkmark$ & 17 & $1010\mathrm{X}$ & 10-15 & $\checkmark$ &  & & &  &  \\
+        18 & $01111$ & $\checkmark$ & 18 & $1100\mathrm{X}$ & 11-16 & $\checkmark$ &  & & &  &  \\
+        19 & $11101$ & $\checkmark$ & 19 & $11\mathrm{X}00$ & 11-17 & $\checkmark$ &  & & &  &  \\
+        20 & $11110$ & $\checkmark$ & 20 & $1\mathrm{X}100$ & 10-17 & $\checkmark$ &  & & &  &  \\
+         & &  & 21 & $\mathrm{X}0011$ & 5-14 &  &  & & &  &  \\
+         & &  & 22 & $\mathrm{X}1001$ & 7-16 & $\checkmark$ &  & & &  &  \\
+         & &  & 23 & $\mathrm{X}1100$ & 9-17 & $\checkmark$ &  & & &  &  \\
+         & &  & 24 & $01\mathrm{X}11$ & 13-18 & $\checkmark$ &  & & &  &  \\
+         & &  & 25 & $0\mathrm{X}111$ & 12-18 & $\checkmark$ &  & & &  &  \\
+         & &  & 26 & $1110\mathrm{X}$ & 17-19 & $\checkmark$ &  & & &  &  \\
+         & &  & 27 & $111\mathrm{X}0$ & 17-20 &  &  & & &  &  \\
+         & &  & 28 & $11\mathrm{X}01$ & 16-19 & $\checkmark$ &  & & &  &  \\
+         & &  & 29 & $1\mathrm{X}101$ & 15-19 & $\checkmark$ &  & & &  &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Куб $X100X$ ничего не покрывает и в таблицу~\ref{tab:imp0} не входит.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Импликантная таблица нулевого покрытия}
+    \label{tab:imp0}
+    \footnotesize
+    \setlength{\tabcolsep}{2.6pt}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{|c|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+        & Куб & 1 & 2 & 3 & 6 & 7 & 10 & 11 & 12 & 15 & 16 & 19 & 20 & 21 & 28 & 29 & 30 \\
+        \hline
+        $A$ & $\mathrm{X}0011$ &  &  & $\times$ &  &  &  &  &  &  &  & $\times$ &  &  &  &  &  \\
+        $B$ & $111\mathrm{X}0$ &  &  &  &  &  &  &  &  &  &  &  &  &  & $\times$ &  & $\times$ \\
+        $C$ & $00\mathrm{X}1\mathrm{X}$ &  & $\times$ & $\times$ & $\times$ & $\times$ &  &  &  &  &  &  &  &  &  &  &  \\
+        $D$ & $010\mathrm{X}\mathrm{X}$ &  &  &  &  &  & $\times$ & $\times$ &  &  &  &  &  &  &  &  &  \\
+        $E$ & $0\mathrm{X}01\mathrm{X}$ &  & $\times$ & $\times$ &  &  & $\times$ & $\times$ &  &  &  &  &  &  &  &  &  \\
+        $F$ & $0\mathrm{X}0\mathrm{X}1$ & $\times$ &  & $\times$ &  &  &  & $\times$ &  &  &  &  &  &  &  &  &  \\
+        $G$ & $1\mathrm{X}\mathrm{X}00$ &  &  &  &  &  &  &  &  &  & $\times$ &  & $\times$ &  & $\times$ &  &  \\
+        $H$ & $\mathrm{X}1\mathrm{X}00$ &  &  &  &  &  &  &  & $\times$ &  &  &  &  &  & $\times$ &  &  \\
+        $I$ & $0\mathrm{X}\mathrm{X}11$ &  &  & $\times$ &  & $\times$ &  & $\times$ &  & $\times$ &  &  &  &  &  &  &  \\
+        $J$ & $11\mathrm{X}0\mathrm{X}$ &  &  &  &  &  &  &  &  &  &  &  &  &  & $\times$ & $\times$ &  \\
+        $K$ & $1\mathrm{X}10\mathrm{X}$ &  &  &  &  &  &  &  &  &  &  &  & $\times$ & $\times$ & $\times$ & $\times$ &  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Существенные импликанты: $F, C, H, I, G, A, K, B$. Они покрывают все вершины, кроме $10$.
+Её покрывают две импликанты, $E$ и $D$, одинаковые по цене. Метод Петрика даёт $Y=E\lor D$,
+то есть два варианта минимального покрытия: $S^a=29$, $S^b=38$ у обоих.
+Берём вариант с $0X01X$ (с $010XX$ получается то же самое по цене, но он хуже факторизуется, см.~ниже):
+\[
+    C_{\min}^0(f)=\left\{00\mathrm{X}1\mathrm{X},\ 0\mathrm{X}01\mathrm{X},\ 0\mathrm{X}0\mathrm{X}1,\ 0\mathrm{X}\mathrm{X}11,\ 1\mathrm{X}10\mathrm{X},\ 1\mathrm{X}\mathrm{X}00,\ \mathrm{X}1\mathrm{X}00,\ 111\mathrm{X}0,\ \mathrm{X}0011\right\}.
+\]
+МКНФ:
+
+{\small
+\begin{align*}
+    f ={}& (x_1 \lor x_2 \lor \overline{x_4}) (x_1 \lor x_3 \lor \overline{x_4}) (x_1 \lor x_3 \lor \overline{x_5}) \\
+    & (x_1 \lor \overline{x_4} \lor \overline{x_5}) (\overline{x_1} \lor \overline{x_3} \lor x_4) (\overline{x_1} \lor x_4 \lor x_5) \\
+    & (\overline{x_2} \lor x_4 \lor x_5) (\overline{x_1} \lor \overline{x_2} \lor \overline{x_3} \lor x_5) (x_2 \lor x_3 \lor \overline{x_4} \lor \overline{x_5})
+\end{align*}}
+
+
+\subsection{Минимизация на картах Карно}
+Используем две карты $4\times4$, различающиеся значением $x_1$ (строки --- $x_2x_3$, столбцы --- $x_4x_5$).
+Выделяем максимальные кубы, образующие минимальное покрытие.
+
+
+\subsubsection{Определение МДНФ}
+На рисунке~\ref{fig:kmap1} выделены кубы единичного покрытия: куб~1 --- 2-куб, кубы 2--6 --- 1-кубы, куб~7 --- вершина $01110$,
+которая ни с чем не склеивается. Ни один куб не занимает обе карты сразу.
+Покрытие совпадает с найденным методом Квайна --- Мак-Класки: $S^a=28$, $S^b=35$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.5\textheight}{\input{figures/kmap_one}}
+    \caption{Карты Карно и минимальное единичное покрытие $f$}
+    \label{fig:kmap1}
+\end{figure}
+
+Кубы: 1~--- $110\mathrm{X}\mathrm{X}$; 2~--- $00\mathrm{X}00$; 3~--- $0\mathrm{X}101$; 4~--- $10\mathrm{X}10$; 5~--- $1\mathrm{X}001$; 6~--- $1\mathrm{X}111$; 7~--- $01110$.
+
+
+\subsubsection{Определение МКНФ}
+На рисунке~\ref{fig:kmap0} выделены кубы нулевого покрытия: кубы 1--7 --- 2-кубы, кубы 8 и 9 --- 1-кубы.
+Цены те же, что и в методе Квайна --- Мак-Класки: $S^a=29$, $S^b=38$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.5\textheight}{\input{figures/kmap_zero}}
+    \caption{Карты Карно и минимальное нулевое покрытие $f$}
+    \label{fig:kmap0}
+\end{figure}
+
+Кубы: 1~--- $00\mathrm{X}1\mathrm{X}$; 2~--- $0\mathrm{X}01\mathrm{X}$; 3~--- $0\mathrm{X}0\mathrm{X}1$; 4~--- $0\mathrm{X}\mathrm{X}11$; 5~--- $1\mathrm{X}10\mathrm{X}$; 6~--- $1\mathrm{X}\mathrm{X}00$; 7~--- $\mathrm{X}1\mathrm{X}00$; 8~--- $111\mathrm{X}0$; 9~--- $\mathrm{X}0011$.
+
+
+\subsection{Факторизация и декомпозиция}
+Минимальные формы не дают минимума цены схемы, поэтому упрощаем их дальше. Цена схемы $S_Q$ в булевом базисе ---
+сумма входов всех элементов (инверсии входных переменных берём с парафазных входов).
+
+\subsubsection{Факторное преобразование МДНФ}
+МДНФ имеет $S_Q=35$. Четыре терма $\overline{x_1}\,\overline{x_2}\,\overline{x_4}\,\overline{x_5}$, $\overline{x_1}x_3\overline{x_4}x_5$,
+$x_1\overline{x_2}x_4\overline{x_5}$, $x_1x_3x_4x_5$ образуют произведение двух сумм. Затем выносим $x_1\overline{x_3}$ из двух оставшихся термов
+(при этом $m=2$, $k=2$, $p=1$, $\Delta=2$, то есть $\Delta S_Q=1$):
+{\small
+\begin{align*}
+    f ={}& \overline{x_1}x_2x_3x_4\overline{x_5} \lor x_1\overline{x_3}\,\overline{x_4}x_5 \lor x_1x_2\overline{x_3} \lor \left(\overline{x_1}\,\overline{x_4} \lor x_1x_4\right)\left(\overline{x_2}\,\overline{x_5} \lor x_3x_5\right) \quad (S_Q=30) \\
+    ={}& x_1\overline{x_3}\left(x_2 \lor \overline{x_4}x_5\right) \lor \left(\overline{x_1}\,\overline{x_4} \lor x_1x_4\right)\left(x_3x_5 \lor \overline{x_2}\,\overline{x_5}\right) \lor \overline{x_1}x_2x_3x_4\overline{x_5} \quad (S_Q=29). \tag{А}
+\end{align*}}
+
+\subsubsection{Факторное преобразование МКНФ}
+Группируем скобки с общими буквами: из каждой группы выносим общую часть
+($\Delta S_Q = 1,\ 1,\ 2,\ 5$ соответственно, всего $38-9=29$):
+{\small
+\begin{align*}
+    f ={}& (x_1 \lor x_3 \lor \overline{x_5})(x_2 \lor x_3 \lor \overline{x_4} \lor \overline{x_5})\cdot
+    (\overline{x_1} \lor \overline{x_3} \lor x_4)(\overline{x_1} \lor \overline{x_2} \lor \overline{x_3} \lor x_5)\cdot{}\\
+    & (\overline{x_2} \lor x_4 \lor x_5)(\overline{x_1} \lor x_4 \lor x_5)\cdot
+    (x_1 \lor x_2 \lor \overline{x_4})(x_1 \lor x_3 \lor \overline{x_4})(x_1 \lor \overline{x_4} \lor \overline{x_5}) \quad (S_Q=38) \\
+    ={}& \bigl(x_3 \lor \overline{x_5} \lor x_1(x_2 \lor \overline{x_4})\bigr)\bigl(\overline{x_1} \lor \overline{x_3} \lor x_4(\overline{x_2} \lor x_5)\bigr)
+    \bigl(x_4 \lor x_5 \lor \overline{x_1}\,\overline{x_2}\bigr)\bigl(x_1 \lor \overline{x_4} \lor x_2x_3\overline{x_5}\bigr) \quad (S_Q=29). \tag{Б}
+\end{align*}}
+Второй вариант МКНФ (с кубом $010XX$) факторизуется хуже, $S_Q=31$, поэтому дальше не используем.
+
+\subsubsection{Декомпозиция}
+Проверим, можно ли представить функцию в виде $f(X)=f(\varphi(V),W)$, где $V\cup W=X$. Для всех разбиений с $|V|=2$ и $|V|=3$
+составляем таблицы декомпозиции: столбцы никогда не удаётся разбить на два класса совместимых (с учётом безразличных значений).
+Значит, простая декомпозиция для этой функции не применима, и вспомогательные функции не уменьшат цену. Формы (А) и (Б)
+имеют одинаковую цену $S_Q=29$ и одинаковую задержку $4\tau$, дальше используем обе.

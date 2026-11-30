@@ -1,0 +1,177 @@
+\section{Синтез и анализ комбинационных схем}
+
+\subsection{Булев базис}
+Схему строим по форме (А) непосредственной заменой операций на элементы И, ИЛИ. Самый длинный путь:
+$\overline{x_4}x_5 \to \lor x_2 \to \cdot\, x_1\overline{x_3} \to \lor$, то есть четыре элемента. Схема с парафазными входами
+показана на рис.~\ref{fig:bool}: $S_Q=29$, $T=4\tau$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/bool_para}}
+    \caption{Схема в булевом базисе с парафазными входами. Значения на выходах элементов указаны для наборов 10010/11101 (через косую черту).}
+    \label{fig:bool}
+\end{figure}
+
+Для однофазных входов отрицания всех пяти переменных реализуем входными инверторами (рис.~\ref{fig:bool1}). Они добавляют
+$5$ к цене и $1\tau$ к задержке: $S_Q=34$, $T=5\tau$. Форма (Б) даёт те же значения, поэтому оставляем (А).
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/bool_single}}
+    \caption{Схема в булевом базисе с однофазными входами.}
+    \label{fig:bool1}
+\end{figure}
+
+\subsection{Универсальные базисы}
+\subsubsection{Базис (И-НЕ)}
+Форма (А) --- дизъюнкция конъюнкций, поэтому в базис (И-НЕ) она переходит без выходного инвертора (законы двойственности):
+
+{\footnotesize
+\begin{align*}
+    f ={}& \bigl(\left(x_{1} \mid \overline{x_{3}} \mid \left(\overline{x_{2}} \mid \left(\overline{x_{4}} \mid x_{5}\right)\right)\right) \mid  \\
+    & \left(\left(\left(\overline{x_{1}} \mid \overline{x_{4}}\right) \mid \left(x_{1} \mid x_{4}\right)\right) \mid \left(\left(x_{3} \mid x_{5}\right) \mid \left(\overline{x_{2}} \mid \overline{x_{5}}\right)\right)\right) \mid  \\
+    & \left(\overline{x_{1}} \mid x_{2} \mid x_{3} \mid x_{4} \mid \overline{x_{5}}\right)\bigr)
+\end{align*}}
+
+Схема на рис.~\ref{fig:nand}: $S_Q=29$, $T=4\tau$. Если взять форму (Б), получится хуже: $S_Q=31$, $T=5\tau$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/nand}}
+    \caption{Схема в базисе (И-НЕ).}
+    \label{fig:nand}
+\end{figure}
+
+\subsubsection{Базис (ИЛИ-НЕ)}
+Форма (Б) --- конъюнкция дизъюнкций, поэтому в базис (ИЛИ-НЕ) переводим её:
+
+{\footnotesize
+\begin{align*}
+    f ={}& \bigl(\left(x_{3} \downarrow \overline{x_{5}} \downarrow \left(\overline{x_{1}} \downarrow \left(x_{2} \downarrow \overline{x_{4}}\right)\right)\right) \downarrow  \\
+    & \left(\overline{x_{1}} \downarrow \overline{x_{3}} \downarrow \left(\overline{x_{4}} \downarrow \left(\overline{x_{2}} \downarrow x_{5}\right)\right)\right) \downarrow  \\
+    & \left(x_{4} \downarrow x_{5} \downarrow \left(x_{1} \downarrow x_{2}\right)\right) \downarrow  \\
+    & \left(x_{1} \downarrow \overline{x_{4}} \downarrow \left(\overline{x_{2}} \downarrow \overline{x_{3}} \downarrow x_{5}\right)\right)\bigr)
+\end{align*}}
+
+Схема на рис.~\ref{fig:nor}: $S_Q=29$, $T=4\tau$. Форма (А) в этом базисе хуже: $S_Q=31$, $T=5\tau$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.7\textheight}{\input{figures/nor}}
+    \caption{Схема в базисе (ИЛИ-НЕ).}
+    \label{fig:nor}
+\end{figure}
+
+\subsection{Сокращённые булевы базисы}
+\subsubsection{Базис (ИЛИ, НЕ)}
+Конъюнкции заменяем по правилу $a\cdot b=\overline{\overline{a}\lor\overline{b}}$. Из форм (А) и (Б) выбираем (А):
+у неё меньше задержка ($7\tau$ против $8\tau$ при одинаковой цене).
+
+{\footnotesize
+\begin{align*}
+    f ={}& \overline{\left(\overline{x_{1}} \lor x_{3} \lor \overline{\left(x_{2} \lor \overline{\left(x_{4} \lor \overline{x_{5}}\right)}\right)}\right)} \lor  \\
+    & \overline{\left(\overline{\left(\overline{\left(x_{1} \lor x_{4}\right)} \lor \overline{\left(\overline{x_{1}} \lor \overline{x_{4}}\right)}\right)} \lor \overline{\left(\overline{\left(\overline{x_{3}} \lor \overline{x_{5}}\right)} \lor \overline{\left(x_{2} \lor x_{5}\right)}\right)}\right)} \lor  \\
+    & \overline{\left(x_{1} \lor \overline{x_{2}} \lor \overline{x_{3}} \lor \overline{x_{4}} \lor x_{5}\right)}
+\end{align*}}
+
+Схема на рис.~\ref{fig:ornot}: $S_Q=40$, $T=7\tau$ (инверторов: 11).
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/ornot}}
+    \caption{Схема в базисе (ИЛИ, НЕ). Значения на выходах элементов указаны для наборов 10010/11101 (через косую черту).}
+    \label{fig:ornot}
+\end{figure}
+
+\subsubsection{Базис (И, НЕ)}
+Дизъюнкции заменяем по правилу $a\lor b=\overline{\overline{a}\cdot\overline{b}}$. Здесь выгоднее форма (Б)
+($S_Q=39$, $T=7\tau$; форма (А) даёт $S_Q=41$, $T=8\tau$).
+
+{\footnotesize
+\begin{align*}
+    f ={}& \overline{\left(\overline{x_{3}} \cdot x_{5} \cdot \overline{\left(x_{1} \cdot \overline{\left(\overline{x_{2}} \cdot x_{4}\right)}\right)}\right)} \cdot  \\
+    & \overline{\left(x_{1} \cdot x_{3} \cdot \overline{\left(x_{4} \cdot \overline{\left(x_{2} \cdot \overline{x_{5}}\right)}\right)}\right)} \cdot  \\
+    & \overline{\left(\overline{x_{4}} \cdot \overline{x_{5}} \cdot \overline{\left(\overline{x_{1}} \cdot \overline{x_{2}}\right)}\right)} \cdot  \\
+    & \overline{\left(\overline{x_{1}} \cdot x_{4} \cdot \overline{\left(x_{2} \cdot x_{3} \cdot \overline{x_{5}}\right)}\right)}
+\end{align*}}
+
+Схема показана на рис.~\ref{fig:andnot} (инверторов: 10).
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.7\textheight}{\input{figures/andnot}}
+    \caption{Схема в базисе (И, НЕ).}
+    \label{fig:andnot}
+\end{figure}
+
+\subsection{Базис Жегалкина}
+Берём форму (А). Три её слагаемых $T_a=x_1\overline{x_3}(x_2\lor\overline{x_4}x_5)$, $T_b=(\overline{x_1}\,\overline{x_4}\lor x_1x_4)(x_3x_5\lor\overline{x_2}\,\overline{x_5})$
+и $T_c=\overline{x_1}x_2x_3x_4\overline{x_5}$ попарно ортогональны: $T_aT_c=0$ (есть $x_1$ и $\overline{x_1}$),
+$T_bT_c=0$ (из $\overline{x_1}$ и $x_4$ следует $\overline{x_1}\,\overline{x_4}\lor x_1x_4=0$), $T_aT_b=0$
+(из $x_3=0$ во втором множителе $T_b$ остаётся $\overline{x_2}\,\overline{x_5}$, а тогда $x_2\lor\overline{x_4}x_5=0$).
+Поэтому дизъюнкцию можно заменить суммой по модулю два. Остальные преобразования:
+\begin{itemize}
+    \item $\overline{x_1}\,\overline{x_4}\lor x_1x_4=x_1\oplus\overline{x_4}$;
+    \item $x_3x_5\lor\overline{x_2}\,\overline{x_5}=x_3x_5\oplus\overline{x_2}\,\overline{x_5}$ (слагаемые ортогональны);
+    \item $x_2\lor v=x_2\oplus v\oplus x_2v$, где $v=\overline{x_4}x_5$.
+\end{itemize}
+Получаем
+\[
+    f = x_1\overline{x_3}\,(x_2\oplus v\oplus x_2v)\ \oplus\ (x_1\oplus\overline{x_4})(x_3x_5\oplus\overline{x_2}\,\overline{x_5})\ \oplus\ \overline{x_1}x_2x_3x_4\overline{x_5}.
+\]
+Схема на рис.~\ref{fig:zh} (элементы И и двухвходовые М2): $S_Q=30$, $T=5\tau$.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/zh}}
+    \caption{Схема в базисе Жегалкина. Значения на выходах элементов указаны для наборов 10010/11101 (через косую черту).}
+    \label{fig:zh}
+\end{figure}
+
+\subsection{Схема с коэффициентом объединения $I=2$}
+Берём форму (А) и разбиваем все операции на двухместные. Более простые элементы объединяем в пары, а более сложные
+оставляем отдельно, чтобы не росла задержка:
+{\footnotesize
+\begin{align*}
+    f ={}& \Bigl(\left(\left(x_{1} \cdot \overline{x_{3}}\right) \cdot \left(x_{2} \lor \left(\overline{x_{4}} \cdot x_{5}\right)\right)\right) \lor \left(\left(\left(\overline{x_{1}} \cdot \overline{x_{4}}\right) \lor \left(x_{1} \cdot x_{4}\right)\right) \cdot \left(\left(x_{3} \cdot x_{5}\right) \lor \left(\overline{x_{2}} \cdot \overline{x_{5}}\right)\right)\right)\Bigr) \lor \\
+    & \left(\overline{x_{1}} \cdot \left(\left(x_{2} \cdot x_{3}\right) \cdot \left(x_{4} \cdot \overline{x_{5}}\right)\right)\right)
+\end{align*}}
+
+Дальше переходим в базис (И-НЕ 2). Здесь для объединения разделяемых элементов нужны дополнительные инверторы ---
+элементы И-НЕ с запараллеленными входами. Схема на рис.~\ref{fig:nand2}: $S_Q=44$, $T=6\tau$ (инверторов: 5).
+Другие варианты хуже: (ИЛИ-НЕ 2) по форме (А) --- $S_Q=46$, $T=7\tau$; по форме (Б) --- $S_Q=50$, $T=7\tau$; (И-НЕ 2) по форме (Б) --- $S_Q=52$, $T=8\tau$.
+Цена выросла по сравнению с рис.~\ref{fig:nand}, потому что трёх-, четырёх- и пятивходовые элементы пришлось разделить
+и добавить инверторы.
+
+\begin{figure}[!htbp]
+    \centering
+    \adjustbox{max width=\textwidth,max height=0.78\textheight}{\input{figures/nand2}}
+    \caption{Схема в базисе (И-НЕ 2) при $I=2$. Значения на выходах элементов указаны для наборов 10010/11101 (через косую черту).}
+    \label{fig:nand2}
+\end{figure}
+
+\subsection{Анализ схем}
+Для анализа выбраны наборы $10010$ ($N=18$, $f=1$) и $11101$ ($N=29$, $f=0$): на них значения на выходах большинства элементов различаются.
+Реакция схем определена на рис.~\ref{fig:bool}, \ref{fig:ornot}, \ref{fig:zh} и \ref{fig:nand2}: на каждом элементе
+указана пара значений для первого и второго набора. На выходах всех четырёх схем получены $1$ и $0$, что совпадает
+с таблицей истинности, значит, на этих наборах схемы работают правильно. Результаты синтеза собраны в таблице~\ref{tab:summary}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Сводка построенных схем}
+    \label{tab:summary}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        Базис & Рис. & $S_Q$ & $T$ \\
+        \hline
+        (И, ИЛИ, НЕ), парафазные входы & \ref{fig:bool} & $29$ & $4\tau$ \\
+        (И, ИЛИ, НЕ), однофазные входы & \ref{fig:bool1} & $34$ & $5\tau$ \\
+        (И-НЕ) & \ref{fig:nand} & $29$ & $4\tau$ \\
+        (ИЛИ-НЕ) & \ref{fig:nor} & $29$ & $4\tau$ \\
+        (ИЛИ, НЕ) & \ref{fig:ornot} & $40$ & $7\tau$ \\
+        (И, НЕ) & \ref{fig:andnot} & $39$ & $7\tau$ \\
+        Жегалкина (И, М2) & \ref{fig:zh} & $30$ & $5\tau$ \\
+        (И-НЕ 2), $I=2$ & \ref{fig:nand2} & $44$ & $6\tau$ \\
+        \hline
+    \end{tabular}
+\end{table}
