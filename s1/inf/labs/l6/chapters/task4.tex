@@ -1,0 +1,18 @@
+\newpage
+\foreach \k in {0,...,9}{
+  \mbox{}
+  \begin{tikzpicture}[remember picture,overlay,
+      shift={(current page.south west)},
+      blue, line width=0.5pt, line cap=round]
+    \foreach \i in {1,...,10}{     
+      \pgfmathsetmacro{\px}{\W*frac(\i*0.618034) + 0.4*sin(\k*40+\i*57)}
+      \pgfmathsetmacro{\py}{\H*frac(frac(\i*0.754877+0.3) + 1 - \k*0.035)}
+      \pgfmathsetmacro{\sz}{0.25+0.45*frac(\i*0.37)}
+      \pgfmathsetmacro{\rot}{\i*23+\k*12}
+      \begin{scope}[shift={(\px,\py)},scale=\sz,rotate=\rot]
+        \flake
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \newpage
+}

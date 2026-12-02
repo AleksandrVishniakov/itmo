@@ -1,0 +1,128 @@
+\documentclass[12pt,a4paper]{extarticle}
+
+% Поддержка кириллицы и шрифтов
+\usepackage{fontspec}
+\usepackage{polyglossia}
+
+\setdefaultlanguage{russian}
+\setmainfont{DejaVu Serif}
+\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}
+
+% Отступы и полуторный интервал
+\usepackage{geometry}
+\geometry{
+    left=3cm,
+    right=1.5cm,
+    top=2cm,
+    bottom=2cm
+}
+
+\usepackage{indentfirst}
+\usepackage{setspace}
+\onehalfspacing
+
+% Работа с таблицами
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.2}
+
+% Подписи и ссылки
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+]{hyperref}
+
+\usepackage{caption}
+\captionsetup{
+    font={small,it}
+}
+
+% Управление расположением объектов
+\usepackage{float}
+
+% Вставка кратинок
+\usepackage{graphicx}
+\usepackage{cuted}
+
+% Чёрная полоска callout
+\usepackage{framed}
+\renewenvironment{leftbar}{%
+  \def\FrameCommand{\vrule width 1pt \hspace{8pt}}%
+  \MakeFramed {\advance\hsize-\width \FrameRestore}}%
+{\endMakeFramed}
+
+% Разрежённый текст
+\usepackage{microtype}
+
+% Расширенные математические символы
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Оформление списка источников
+\usepackage[
+    backend=biber,
+    style=numeric,
+    sorting=none
+]{biblatex}
+\let\bltxaddspace\addspace
+\addbibresource{references.bib}
+
+% Музыкальные ноты
+\usepackage{musixtex}
+
+% Жирные формулы
+\usepackage{bm}
+
+% Для снежинок
+\usepackage{tikz}
+\usepackage{xcolor}
+
+\def\W{21}   
+\def\H{29}   
+
+\newcommand{\flake}{%
+  \foreach \a in {0,60,...,300}{%
+    \begin{scope}[rotate=\a]
+      \draw (0,0) -- (0,1);
+      \draw (0,.35) -- ++(45:.25);  \draw (0,.35) -- ++(135:.25);
+      \draw (0,.65) -- ++(45:.3);   \draw (0,.65) -- ++(135:.3);
+    \end{scope}%
+  }%
+}
+
+% Дополнительные команды
+\newcommand{\currentyear}{\number\year}
+
+% Титульный лист
+\begin{document}
+
+\input{chapters/title}
+
+% Оглавление
+\tableofcontents
+\clearpage
+
+% Задание
+\input{chapters/task}
+
+% Выполение заданий
+\input{chapters/task1}
+\input{chapters/task2}
+\input{chapters/task3}
+\input{chapters/task4}
+
+% Заключение
+\input{chapters/conclusion}
+
+% Список использованных источников
+\nocite{*}
+\let\addspace\bltxaddspace
+\printbibliography[
+    title={Список использованных источников},
+    heading=bibintoc
+]
+
+\end{document}
