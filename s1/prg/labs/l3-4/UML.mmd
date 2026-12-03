@@ -1,0 +1,112 @@
+classDiagram
+    class src_main_java_lab_event_Event {
+    }
+    class src_main_java_lab_event_ImmediateEventBus {
+        +subscriptions: List~Subscription~
+        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
+        +notify(event: src_main_java_lab_event_Event) void
+    }
+    class src_main_java_lab_event_EventBus {
+        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
+        +notify(event: src_main_java_lab_event_Event) void
+    }
+    class src_main_java_lab_event_EventHandler~Event~ {
+        +handle(event: E) void
+    }
+    class src_main_java_lab_story_StoryEventListener {
+        -eventBus: src_main_java_lab_event_EventBus
+        +StoryEventListener(eventBus: src_main_java_lab_event_EventBus)
+    }
+    class src_main_java_lab_story_MovementEventHandler {
+        +handle(event: MovementEvent) void
+    }
+    class src_main_java_lab_character_Character {
+        +name: String
+        -health: int
+        -location: src_main_java_lab_location_Location
+        -movementProfile: MovementProfile
+        +Character(name: String, health: int, movementProfile: MovementProfile)
+        +takeDamage(damage: int) void
+        +isAlive() boolean
+        +getName() String
+        +getHealth() int
+        +getLocation() src_main_java_lab_location_Location
+        +setLocation(location: src_main_java_lab_location_Location) void
+        +getMovementProfile() MovementProfile
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_character_Friday {
+        +Friday(movementProfile: MovementProfile)
+    }
+    class src_main_java_lab_character_Bandit {
+        +Bandit(movementProfile: MovementProfile)
+    }
+    class src_main_java_lab_character_Robinson {
+        +Robinson(movementProfile: MovementProfile)
+        +watchSwimers(victim: src_main_java_lab_character_Character, bandit: src_main_java_lab_character_Character) src_main_java_lab_event_EventHandler~MovementEvent~
+    }
+    class src_main_java_lab_character_Thoughts {
+        +fridaySwimmingTime: Double
+        +banditsSwimmingTime: Double
+    }
+    class src_main_java_lab_location_MountainTop {
+        +MountainTop(name: String)
+    }
+    class src_main_java_lab_location_Shore {
+        +Shore(name: String)
+    }
+    class src_main_java_lab_location_Bay {
+        +Bay(name: String)
+    }
+    class src_main_java_lab_location_Slope {
+        +Slope(name: String)
+    }
+    class src_main_java_lab_location_Location {
+        +name: String
+        +Location(name: String)
+        +getName() String
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_location_Foothill {
+        +Foothill(name: String)
+    }
+    class src_main_java_lab_movement_RouteNotFoundException {
+        +from: src_main_java_lab_location_Location
+        +to: src_main_java_lab_location_Location
+        +RouteNotFoundException(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location)
+        +getFrom() src_main_java_lab_location_Location
+        +getTo() src_main_java_lab_location_Location
+        +getMessage() String
+    }
+    class src_main_java_lab_movement_GraphMovementService {
+        +graph: Map~src_main_java_lab_location_Location, List<Route>~
+        -eventBus: src_main_java_lab_event_EventBus
+        +GraphMovementService(eventBus: src_main_java_lab_event_EventBus)
+        +move(character: src_main_java_lab_character_Character, destination: src_main_java_lab_location_Location) double
+        +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +getRoute(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location) Route
+    }
+    class src_main_java_lab_movement_MovementService {
+        +move(character: src_main_java_lab_character_Character, destination: src_main_java_lab_location_Location) double
+        +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+    }
+    class src_main_java_lab_Main {
+        +main(args: String[]) void
+    }
+    src_main_java_lab_story_StoryEventListener --> src_main_java_lab_event_EventBus
+    src_main_java_lab_character_Character --> src_main_java_lab_location_Location
+    src_main_java_lab_character_Character --> MovementProfile
+    src_main_java_lab_character_Character ..> src_main_java_lab_location_Location
+    src_main_java_lab_character_Robinson ..> src_main_java_lab_event_EventHandler
+    src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
+    src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_event_EventBus

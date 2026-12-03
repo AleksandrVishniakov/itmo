@@ -2,16 +2,22 @@ package lab.character;
 
 import java.util.Objects;
 
+import lab.location.Location;
+import lab.movement.MovementProfile;
+
 public abstract class Character {
   private final String name;
   private int health;
+  private Location location = null;
+  private MovementProfile movementProfile;
 
-  protected Character(String name, int health) {
+  protected Character(String name, int health, MovementProfile movementProfile) {
     if (health <= 0) {
       throw new IllegalArgumentException("Invalid health");
     }
     this.name = name;
     this.health = health;
+    this.movementProfile = movementProfile;
   }
 
   public void takeDamage(int damage) {
@@ -33,8 +39,19 @@ public abstract class Character {
     return health;
   }
 
-  @Override
-  public boolean equals(Object o) {
+  public Location getLocation() {
+    return location;
+  }
+
+  public void setLocation(Location location) {
+    this.location = location;
+  }
+
+  public MovementProfile getMovementProfile() {
+    return movementProfile;
+  }
+
+  @Override public boolean equals(Object o) {
     if (this == o) {
       return true;
     }
