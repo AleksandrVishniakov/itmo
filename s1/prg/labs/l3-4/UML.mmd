@@ -1,4 +1,18 @@
 classDiagram
+    class src_main_java_lab_relation_RelationService {
+        +relations: Map~src_main_java_lab_character_Character, Map<Character, Relation>~
+        -eventBus: src_main_java_lab_event_EventBus
+        +RelationService(eventBus: src_main_java_lab_event_EventBus)
+        +setCharacters(characters: List~src_main_java_lab_character_Character~) void
+        +changeRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character, relation: Relation) void
+        +getRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) Relation
+    }
+    class src_main_java_lab_relation_RelationPolicy {
+        -relationService: src_main_java_lab_relation_RelationService
+        -eventBus: src_main_java_lab_event_EventBus
+        +RelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
+        +init() void
+    }
     class src_main_java_lab_event_Event {
     }
     class src_main_java_lab_event_ImmediateEventBus {
@@ -18,8 +32,9 @@ classDiagram
         -fighter2: src_main_java_lab_character_Character
         -weapon1: src_main_java_lab_weapon_Weapon
         -weapon2: src_main_java_lab_weapon_Weapon
+        -eventBus: src_main_java_lab_event_EventBus
         -untilDead: boolean
-        +Fight(fighter1: src_main_java_lab_character_Character, weapon1: src_main_java_lab_weapon_Weapon, fighter2: src_main_java_lab_character_Character, weapon2: src_main_java_lab_weapon_Weapon, untilDead: boolean)
+        +Fight(fighter1: src_main_java_lab_character_Character, weapon1: src_main_java_lab_weapon_Weapon, fighter2: src_main_java_lab_character_Character, weapon2: src_main_java_lab_weapon_Weapon, eventBus: src_main_java_lab_event_EventBus, untilDead: boolean)
         +go() void
         +needToContinue() boolean
     }
@@ -44,6 +59,12 @@ classDiagram
     }
     class src_main_java_lab_story_HealthStatusChangeEventHandler {
         +handle(event: HealthStatusChangeEvent) void
+    }
+    class src_main_java_lab_story_RelationChangedEventhandler {
+        +handle(event: RelationChangedEvent) void
+    }
+    class src_main_java_lab_story_GoalChangedEvenHandler {
+        +handle(event: GoalChangedEvent) void
     }
     class src_main_java_lab_character_Character {
         +name: String
@@ -72,10 +93,17 @@ classDiagram
     }
     class src_main_java_lab_character_Friday {
         +Friday(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
-        +listenShouts() void
+    }
+    class src_main_java_lab_character_FridayRelationPolicy {
+        +FridayRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
+        +init() void
     }
     class src_main_java_lab_character_Bandit {
         +Bandit(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
+    }
+    class src_main_java_lab_character_BanditRelationPolicy {
+        +BanditRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
+        +init() void
     }
     class src_main_java_lab_character_Robinson {
         -goal: Goal
@@ -84,9 +112,15 @@ classDiagram
         +shout() void
         +watchSwimers(victim: src_main_java_lab_character_Character, bandit: src_main_java_lab_character_Character) src_main_java_lab_event_EventHandler~MovementEvent~
     }
+    class src_main_java_lab_character_RobinsonRelationPolicy {
+        -victim: src_main_java_lab_character_Character
+        +RobinsonRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus, victim: src_main_java_lab_character_Character)
+        +init() void
+    }
     class src_main_java_lab_character_Thoughts {
         +fridaySwimmingTime: Double
         +banditsSwimmingTime: Double
+        +isSwimmingTimePrinted: boolean
     }
     class src_main_java_lab_location_MountainTop {
         +MountainTop(name: String)
@@ -140,6 +174,10 @@ classDiagram
         +RifleStock(damage: int, accuracy: double)
         +attack(target: src_main_java_lab_character_Character) void
     }
+    class src_main_java_lab_weapon_melee_Tesak {
+        +Tesak(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+    }
     class src_main_java_lab_weapon_melee_Melee {
         +Melee(name: String, damage: int, accuracy: double)
     }
@@ -151,6 +189,13 @@ classDiagram
     }
     class src_main_java_lab_weapon_firearm_Firearm {
         +Firearm(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_ranged_Ranged {
+        +Ranged(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_ranged_Bow {
+        +Bow(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
     }
     class src_main_java_lab_weapon_Weapon {
         -name: String
@@ -196,10 +241,15 @@ classDiagram
     class src_main_java_lab_Main {
         +main(args: String[]) void
     }
+    src_main_java_lab_relation_RelationService --> src_main_java_lab_character_Character
+    src_main_java_lab_relation_RelationService --> src_main_java_lab_event_EventBus
+    src_main_java_lab_relation_RelationPolicy --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_relation_RelationPolicy --> src_main_java_lab_event_EventBus
     src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
     src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
     src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
     src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
+    src_main_java_lab_fight_Fight --> src_main_java_lab_event_EventBus
     src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
     src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
     src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
@@ -213,6 +263,7 @@ classDiagram
     src_main_java_lab_character_Character ..> src_main_java_lab_inventory_Inventory
     src_main_java_lab_character_Robinson --> Goal
     src_main_java_lab_character_Robinson ..> src_main_java_lab_event_EventHandler
+    src_main_java_lab_character_RobinsonRelationPolicy --> src_main_java_lab_character_Character
     src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
     src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
     src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item

@@ -9,6 +9,7 @@ public class RifleStock extends Melee {
 
   @Override
   public void attack(Character target) {
+    System.out.println(target + " получает удар от " + this);
     target.takeDamage(damage);
   }
 }

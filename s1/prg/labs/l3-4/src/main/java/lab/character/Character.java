@@ -36,10 +36,10 @@ public abstract class Character {
     }
     health = Math.max(0, health - damage);
 
-    if (health <= 30) {
-      faint();
-    } else if (health <= 0) {
+    if (health <= 0) {
       die();
+    } else if (health <= 30) {
+      faint();
     }
   }
 

@@ -3,8 +3,10 @@ package lab.story;
 import lab.character.HealthStatusChangeEvent;
 import lab.event.EventBus;
 import lab.event.EventHandler;
+import lab.goal.GoalChangedEvent;
 import lab.inventory.ItemsPickedUpEvent;
 import lab.movement.MovementEvent;
+import lab.relation.RelationChangedEvent;
 
 public class StoryEventListener {
   private class MovementEventHandler implements EventHandler<MovementEvent> {
@@ -29,6 +31,20 @@ public class StoryEventListener {
     }
   }
 
+  private class RelationChangedEventhandler implements EventHandler<RelationChangedEvent> {
+    @Override
+    public void handle(RelationChangedEvent event) {
+      System.out.println(event.character() + " теперь относится к " + event.target() + " " + event.relation());
+    }
+  }
+
+  private class GoalChangedEvenHandler implements EventHandler<GoalChangedEvent> {
+    @Override
+    public void handle(GoalChangedEvent event) {
+      System.out.println(event.character() + " решил " + event.goal());
+    }
+  }
+
   private EventBus eventBus;
 
   public StoryEventListener(EventBus eventBus) {
@@ -37,5 +53,7 @@ public class StoryEventListener {
     this.eventBus.subscribe(MovementEvent.class, new MovementEventHandler());
     this.eventBus.subscribe(ItemsPickedUpEvent.class,new ItemsPickedUpEventHandler());
     this.eventBus.subscribe(HealthStatusChangeEvent.class,new HealthStatusChangeEventHandler());
+    this.eventBus.subscribe(RelationChangedEvent.class,new RelationChangedEventhandler());
+    this.eventBus.subscribe(GoalChangedEvent.class,new GoalChangedEvenHandler());
   }
 }
