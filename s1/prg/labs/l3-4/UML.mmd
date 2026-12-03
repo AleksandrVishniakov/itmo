@@ -13,6 +13,25 @@ classDiagram
     class src_main_java_lab_event_EventHandler~Event~ {
         +handle(event: E) void
     }
+    class src_main_java_lab_fight_Fight {
+        -fighter1: src_main_java_lab_character_Character
+        -fighter2: src_main_java_lab_character_Character
+        -weapon1: src_main_java_lab_weapon_Weapon
+        -weapon2: src_main_java_lab_weapon_Weapon
+        -untilDead: boolean
+        +Fight(fighter1: src_main_java_lab_character_Character, weapon1: src_main_java_lab_weapon_Weapon, fighter2: src_main_java_lab_character_Character, weapon2: src_main_java_lab_weapon_Weapon, untilDead: boolean)
+        +go() void
+        +needToContinue() boolean
+    }
+    class src_main_java_lab_storage_Item {
+    }
+    class src_main_java_lab_storage_Storage {
+        +hasAny(id: String) boolean
+        +getOne(id: String) src_main_java_lab_storage_Item
+        +getAll(id: String) List~src_main_java_lab_storage_Item~
+        +takeAll(id: String) List~src_main_java_lab_storage_Item~
+        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
+    }
     class src_main_java_lab_story_StoryEventListener {
         -eventBus: src_main_java_lab_event_EventBus
         +StoryEventListener(eventBus: src_main_java_lab_event_EventBus)
@@ -20,31 +39,49 @@ classDiagram
     class src_main_java_lab_story_MovementEventHandler {
         +handle(event: MovementEvent) void
     }
+    class src_main_java_lab_story_ItemsPickedUpEventHandler {
+        +handle(event: ItemsPickedUpEvent) void
+    }
+    class src_main_java_lab_story_HealthStatusChangeEventHandler {
+        +handle(event: HealthStatusChangeEvent) void
+    }
     class src_main_java_lab_character_Character {
         +name: String
         -health: int
+        -healthStatus: HealthStatus
         -location: src_main_java_lab_location_Location
         -movementProfile: MovementProfile
-        +Character(name: String, health: int, movementProfile: MovementProfile)
+        -eventBus: src_main_java_lab_event_EventBus
+        +inventory: src_main_java_lab_inventory_Inventory
+        +Character(name: String, health: int, movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
         +takeDamage(damage: int) void
         +isAlive() boolean
         +getName() String
         +getHealth() int
+        +getHealthStatus() HealthStatus
         +getLocation() src_main_java_lab_location_Location
         +setLocation(location: src_main_java_lab_location_Location) void
         +getMovementProfile() MovementProfile
+        +getInventory() src_main_java_lab_inventory_Inventory
+        +pickUp(id: String) void
+        +die() void
+        +faint() void
         +equals(o: Object) boolean
         +hashCode() int
         +toString() String
     }
     class src_main_java_lab_character_Friday {
-        +Friday(movementProfile: MovementProfile)
+        +Friday(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
+        +listenShouts() void
     }
     class src_main_java_lab_character_Bandit {
-        +Bandit(movementProfile: MovementProfile)
+        +Bandit(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
     }
     class src_main_java_lab_character_Robinson {
-        +Robinson(movementProfile: MovementProfile)
+        -goal: Goal
+        +Robinson(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
+        +setGoal(goal: Goal) void
+        +shout() void
         +watchSwimers(victim: src_main_java_lab_character_Character, bandit: src_main_java_lab_character_Character) src_main_java_lab_event_EventHandler~MovementEvent~
     }
     class src_main_java_lab_character_Thoughts {
@@ -60,8 +97,33 @@ classDiagram
     class src_main_java_lab_location_Bay {
         +Bay(name: String)
     }
+    class src_main_java_lab_location_LootableLocation {
+        +storage: Map~String, List<Item>~
+        +LootableLocation(name: String)
+        +hasAny(id: String) boolean
+        +getOne(id: String) src_main_java_lab_storage_Item
+        +getAll(id: String) List~src_main_java_lab_storage_Item~
+        +takeAll(id: String) List~src_main_java_lab_storage_Item~
+        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
+    }
+    class src_main_java_lab_location_Mountain {
+        -top: src_main_java_lab_location_MountainTop
+        -foothill: src_main_java_lab_location_Foothill
+        -otherSide: src_main_java_lab_location_OtherMountainSide
+        -name: String
+        +Mountain(name: String)
+        +top() src_main_java_lab_location_MountainTop
+        +foothill() src_main_java_lab_location_Foothill
+        +otherSide() src_main_java_lab_location_OtherMountainSide
+        +toString() String
+        +equals(o: Object) boolean
+        +hashCode() int
+    }
     class src_main_java_lab_location_Slope {
         +Slope(name: String)
+    }
+    class src_main_java_lab_location_OtherMountainSide {
+        +OtherMountainSide(name: String)
     }
     class src_main_java_lab_location_Location {
         +name: String
@@ -73,6 +135,33 @@ classDiagram
     }
     class src_main_java_lab_location_Foothill {
         +Foothill(name: String)
+    }
+    class src_main_java_lab_weapon_melee_RifleStock {
+        +RifleStock(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_weapon_melee_Melee {
+        +Melee(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_firearm_Rifle {
+        -stock: src_main_java_lab_weapon_melee_RifleStock
+        +Rifle(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+        +stock() src_main_java_lab_weapon_melee_RifleStock
+    }
+    class src_main_java_lab_weapon_firearm_Firearm {
+        +Firearm(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_Weapon {
+        -name: String
+        -damage: int
+        -accuracy: double
+        +Weapon(name: String, damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+        +getAccuracy() double
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
     }
     class src_main_java_lab_movement_RouteNotFoundException {
         +from: src_main_java_lab_location_Location
@@ -96,17 +185,51 @@ classDiagram
         +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
         +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
     }
+    class src_main_java_lab_inventory_Inventory {
+        +storage: Map~String, List<Item>~
+        +hasAny(id: String) boolean
+        +getOne(id: String) src_main_java_lab_storage_Item
+        +getAll(id: String) List~src_main_java_lab_storage_Item~
+        +takeAll(id: String) List~src_main_java_lab_storage_Item~
+        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
+    }
     class src_main_java_lab_Main {
         +main(args: String[]) void
     }
+    src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
+    src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
+    src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
+    src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
+    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
+    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
+    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
     src_main_java_lab_story_StoryEventListener --> src_main_java_lab_event_EventBus
+    src_main_java_lab_character_Character --> HealthStatus
     src_main_java_lab_character_Character --> src_main_java_lab_location_Location
     src_main_java_lab_character_Character --> MovementProfile
+    src_main_java_lab_character_Character --> src_main_java_lab_event_EventBus
+    src_main_java_lab_character_Character --> src_main_java_lab_inventory_Inventory
     src_main_java_lab_character_Character ..> src_main_java_lab_location_Location
+    src_main_java_lab_character_Character ..> src_main_java_lab_inventory_Inventory
+    src_main_java_lab_character_Robinson --> Goal
     src_main_java_lab_character_Robinson ..> src_main_java_lab_event_EventHandler
+    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
+    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
+    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_MountainTop
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_Foothill
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_OtherMountainSide
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_MountainTop
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_Foothill
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_OtherMountainSide
+    src_main_java_lab_weapon_firearm_Rifle --> src_main_java_lab_weapon_melee_RifleStock
+    src_main_java_lab_weapon_firearm_Rifle ..> src_main_java_lab_weapon_melee_RifleStock
     src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
     src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
     src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
     src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
     src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_location_Location
     src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_event_EventBus
+    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item
+    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item
+    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item

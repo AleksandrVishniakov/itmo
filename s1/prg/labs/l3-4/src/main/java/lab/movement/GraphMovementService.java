@@ -1,5 +1,6 @@
 package lab.movement;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +54,7 @@ public class GraphMovementService implements MovementService {
     route = new Route(from, to, distance, type);
 
     if (!graph.containsKey(from)) {
-      graph.put(from, List.of(route));
+      graph.put(from, new ArrayList<>(List.of(route)));
     } else {
       graph.get(from).add(route);
     }
