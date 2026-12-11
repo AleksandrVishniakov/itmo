@@ -22,7 +22,7 @@ public record MovementProfile(
   public Double getSpeed(MovementType type) {
     return switch(type) {
       case WALK, GO_DOWN -> walkingSpeed;
-      case RUN, RUN_DOWNSTAIRS, CLIMP_UP -> runningSpeed;
+      case RUN, RUN_DOWNSTAIRS, CLIMB_UP -> runningSpeed;
       case SWIM -> swimmingSpeed;
     };
   }

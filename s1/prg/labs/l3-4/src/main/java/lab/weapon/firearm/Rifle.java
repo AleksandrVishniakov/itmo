@@ -13,7 +13,6 @@ public class Rifle extends Firearm {
 
   @Override
   public void attack(Character target) {
-    System.out.println(this + " стреляет в " + target);
     target.takeDamage(damage);
   }
 

@@ -1,4 +1,43 @@
 classDiagram
+    class src_main_java_lab_output_ConsoleOutput {
+        +line(text: String) void
+        +linef(format: String) void
+    }
+    class src_main_java_lab_output_Output {
+        +line(text: String) void
+        +linef(format: String) void
+    }
+    class src_main_java_lab_reaction_Reaction {
+        +bus: src_main_java_lab_event_EventBus
+        +character: src_main_java_lab_character_Character
+        +Reaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus)
+        +register() void
+    }
+    class src_main_java_lab_reaction_SwimmingObserveReaction {
+        +victim: src_main_java_lab_character_Character
+        +pursuer: src_main_java_lab_character_Character
+        -victimTime: Double
+        -pursuerTime: Double
+        -reported: boolean
+        +SwimmingObserveReaction(observer: src_main_java_lab_character_Character, victim: src_main_java_lab_character_Character, pursuer: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus)
+        +register() void
+    }
+    class src_main_java_lab_reaction_FearOfWinnerReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +FearOfWinnerReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
+    }
+    class src_main_java_lab_reaction_FearOfShoutReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +FearOfShoutReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
+    }
+    class src_main_java_lab_reaction_FriendshipOnRescueGoalReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +victim: src_main_java_lab_character_Character
+        +FriendshipOnRescueGoalReaction(character: src_main_java_lab_character_Character, victim: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
+    }
     class src_main_java_lab_relation_RelationService {
         +relations: Map~src_main_java_lab_character_Character, Map<Character, Relation>~
         -eventBus: src_main_java_lab_event_EventBus
@@ -7,11 +46,17 @@ classDiagram
         +changeRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character, relation: Relation) void
         +getRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) Relation
     }
-    class src_main_java_lab_relation_RelationPolicy {
-        -relationService: src_main_java_lab_relation_RelationService
-        -eventBus: src_main_java_lab_event_EventBus
-        +RelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
-        +init() void
+    class src_main_java_lab_action_ActionService {
+        +events: src_main_java_lab_event_Notifiable
+        +ActionService(events: src_main_java_lab_event_Notifiable)
+        +shout(character: src_main_java_lab_character_Character) void
+        +assignGoal(character: src_main_java_lab_character_Character, goal: Goal) void
+    }
+    class src_main_java_lab_event_Subscribable {
+        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
+    }
+    class src_main_java_lab_event_Notifiable {
+        +notify(event: src_main_java_lab_event_Event) void
     }
     class src_main_java_lab_event_Event {
     }
@@ -21,106 +66,83 @@ classDiagram
         +notify(event: src_main_java_lab_event_Event) void
     }
     class src_main_java_lab_event_EventBus {
-        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
-        +notify(event: src_main_java_lab_event_Event) void
     }
     class src_main_java_lab_event_EventHandler~Event~ {
         +handle(event: E) void
     }
-    class src_main_java_lab_fight_Fight {
-        -fighter1: src_main_java_lab_character_Character
-        -fighter2: src_main_java_lab_character_Character
-        -weapon1: src_main_java_lab_weapon_Weapon
-        -weapon2: src_main_java_lab_weapon_Weapon
-        -eventBus: src_main_java_lab_event_EventBus
-        -untilDead: boolean
-        +Fight(fighter1: src_main_java_lab_character_Character, weapon1: src_main_java_lab_weapon_Weapon, fighter2: src_main_java_lab_character_Character, weapon2: src_main_java_lab_weapon_Weapon, eventBus: src_main_java_lab_event_EventBus, untilDead: boolean)
-        +go() void
-        +needToContinue() boolean
+    class src_main_java_lab_narrator_Narrator {
+        +out: src_main_java_lab_output_Output
+        +Narrator(output: src_main_java_lab_output_Output)
+        +register(events: src_main_java_lab_event_Subscribable) void
+        +onMovement(e: MovementEvent) void
+        +onRelationChange(e: RelationChangedEvent) void
+        +onSwimmingObserve(e: SwimmingObservedEvent) void
+        +onGoalChange(e: GoalChangedEvent) void
+        +onItemPickUp(e: ItemsPickedUpEvent) void
+        +onFightStart(e: FightStartedEvent) void
+        +onFightFinish(e: FightFinishedEvent) void
+        +onAttack(e: AttackEvent) void
+        +onMiss(e: MissEvent) void
+        +onStalemate(e: FightStalemateEvent) void
+        +onShout(e: ShoutEvent) void
+        +verb(type: MovementType) String
+        +relation(relation: Relation) String
+    }
+    class src_main_java_lab_loot_LootService {
+        +events: src_main_java_lab_event_Notifiable
+        +LootService(events: src_main_java_lab_event_Notifiable)
+        +pickUp(character: src_main_java_lab_character_Character, type: Class~T~) List~T~
+        +take(character: src_main_java_lab_character_Character, type: Class~T~) T
+    }
+    class src_main_java_lab_fight_FightService {
+        +MAX_ROUNDS: int
+        +events: src_main_java_lab_event_Notifiable
+        +random: Random
+        +FightService(events: src_main_java_lab_event_Notifiable, random: Random)
+        +fight(first: Fighter, second: Fighter, mode: FightMode) void
+        +turn(attacker: Fighter, target: Fighter) void
+        +finish(winner: Fighter, loser: Fighter) void
     }
     class src_main_java_lab_storage_Item {
     }
+    class src_main_java_lab_storage_ItemStorage {
+        +items: Map~Class<? extends Item>, List<Item>~
+        +put(item: src_main_java_lab_storage_Item) void
+        +putAll(itemsToAdd: List~src_main_java_lab_storage_Item~) void
+        +has(type: Class~T~) boolean
+        +peek(type: Class~T~) T
+        +take(type: Class~T~) T
+        +takeAll(type: Class~T~) List~T~
+    }
     class src_main_java_lab_storage_Storage {
-        +hasAny(id: String) boolean
-        +getOne(id: String) src_main_java_lab_storage_Item
-        +getAll(id: String) List~src_main_java_lab_storage_Item~
-        +takeAll(id: String) List~src_main_java_lab_storage_Item~
-        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
-    }
-    class src_main_java_lab_story_StoryEventListener {
-        -eventBus: src_main_java_lab_event_EventBus
-        +StoryEventListener(eventBus: src_main_java_lab_event_EventBus)
-    }
-    class src_main_java_lab_story_MovementEventHandler {
-        +handle(event: MovementEvent) void
-    }
-    class src_main_java_lab_story_ItemsPickedUpEventHandler {
-        +handle(event: ItemsPickedUpEvent) void
-    }
-    class src_main_java_lab_story_HealthStatusChangeEventHandler {
-        +handle(event: HealthStatusChangeEvent) void
-    }
-    class src_main_java_lab_story_RelationChangedEventhandler {
-        +handle(event: RelationChangedEvent) void
-    }
-    class src_main_java_lab_story_GoalChangedEvenHandler {
-        +handle(event: GoalChangedEvent) void
+        +put(item: src_main_java_lab_storage_Item) void
+        +putAll(itemsToAdd: List~src_main_java_lab_storage_Item~) void
+        +has(type: Class~T~) boolean
+        +peek(type: Class~T~) T
+        +take(type: Class~T~) T
+        +takeAll(type: Class~T~) List~T~
     }
     class src_main_java_lab_character_Character {
         +name: String
         -health: int
-        -healthStatus: HealthStatus
         -location: src_main_java_lab_location_Location
         -movementProfile: MovementProfile
-        -eventBus: src_main_java_lab_event_EventBus
-        +inventory: src_main_java_lab_inventory_Inventory
-        +Character(name: String, health: int, movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
+        +inventory: src_main_java_lab_storage_Storage
+        -goal: Goal
+        +Character(name: String, movementProfile: MovementProfile)
         +takeDamage(damage: int) void
+        +setGoal(goal: Goal) void
+        +canAct() boolean
         +isAlive() boolean
         +getName() String
         +getHealth() int
-        +getHealthStatus() HealthStatus
         +getLocation() src_main_java_lab_location_Location
         +setLocation(location: src_main_java_lab_location_Location) void
         +getMovementProfile() MovementProfile
-        +getInventory() src_main_java_lab_inventory_Inventory
-        +pickUp(id: String) void
-        +die() void
-        +faint() void
+        +getInventory() src_main_java_lab_storage_Storage
         +equals(o: Object) boolean
         +hashCode() int
         +toString() String
-    }
-    class src_main_java_lab_character_Friday {
-        +Friday(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
-    }
-    class src_main_java_lab_character_FridayRelationPolicy {
-        +FridayRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
-        +init() void
-    }
-    class src_main_java_lab_character_Bandit {
-        +Bandit(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
-    }
-    class src_main_java_lab_character_BanditRelationPolicy {
-        +BanditRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus)
-        +init() void
-    }
-    class src_main_java_lab_character_Robinson {
-        -goal: Goal
-        +Robinson(movementProfile: MovementProfile, eventBus: src_main_java_lab_event_EventBus)
-        +setGoal(goal: Goal) void
-        +shout() void
-        +watchSwimers(victim: src_main_java_lab_character_Character, bandit: src_main_java_lab_character_Character) src_main_java_lab_event_EventHandler~MovementEvent~
-    }
-    class src_main_java_lab_character_RobinsonRelationPolicy {
-        -victim: src_main_java_lab_character_Character
-        +RobinsonRelationPolicy(relationService: src_main_java_lab_relation_RelationService, eventBus: src_main_java_lab_event_EventBus, victim: src_main_java_lab_character_Character)
-        +init() void
-    }
-    class src_main_java_lab_character_Thoughts {
-        +fridaySwimmingTime: Double
-        +banditsSwimmingTime: Double
-        +isSwimmingTimePrinted: boolean
     }
     class src_main_java_lab_location_MountainTop {
         +MountainTop(name: String)
@@ -132,13 +154,9 @@ classDiagram
         +Bay(name: String)
     }
     class src_main_java_lab_location_LootableLocation {
-        +storage: Map~String, List<Item>~
+        +storage: src_main_java_lab_storage_Storage
         +LootableLocation(name: String)
-        +hasAny(id: String) boolean
-        +getOne(id: String) src_main_java_lab_storage_Item
-        +getAll(id: String) List~src_main_java_lab_storage_Item~
-        +takeAll(id: String) List~src_main_java_lab_storage_Item~
-        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
+        +getStorage() src_main_java_lab_storage_Storage
     }
     class src_main_java_lab_location_Mountain {
         -top: src_main_java_lab_location_MountainTop
@@ -169,6 +187,10 @@ classDiagram
     }
     class src_main_java_lab_location_Foothill {
         +Foothill(name: String)
+    }
+    class src_main_java_lab_weapon_melee_Fists {
+        +Fists()
+        +attack(target: src_main_java_lab_character_Character) void
     }
     class src_main_java_lab_weapon_melee_RifleStock {
         +RifleStock(damage: int, accuracy: double)
@@ -230,43 +252,32 @@ classDiagram
         +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
         +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
     }
-    class src_main_java_lab_inventory_Inventory {
-        +storage: Map~String, List<Item>~
-        +hasAny(id: String) boolean
-        +getOne(id: String) src_main_java_lab_storage_Item
-        +getAll(id: String) List~src_main_java_lab_storage_Item~
-        +takeAll(id: String) List~src_main_java_lab_storage_Item~
-        +put(id: String, items: List~src_main_java_lab_storage_Item~) void
-    }
     class src_main_java_lab_Main {
         +main(args: String[]) void
     }
+    src_main_java_lab_reaction_Reaction --> src_main_java_lab_event_EventBus
+    src_main_java_lab_reaction_Reaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_SwimmingObserveReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_SwimmingObserveReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_FearOfWinnerReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_FearOfShoutReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_FriendshipOnRescueGoalReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_FriendshipOnRescueGoalReaction --> src_main_java_lab_character_Character
     src_main_java_lab_relation_RelationService --> src_main_java_lab_character_Character
     src_main_java_lab_relation_RelationService --> src_main_java_lab_event_EventBus
-    src_main_java_lab_relation_RelationPolicy --> src_main_java_lab_relation_RelationService
-    src_main_java_lab_relation_RelationPolicy --> src_main_java_lab_event_EventBus
-    src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
-    src_main_java_lab_fight_Fight --> src_main_java_lab_character_Character
-    src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
-    src_main_java_lab_fight_Fight --> src_main_java_lab_weapon_Weapon
-    src_main_java_lab_fight_Fight --> src_main_java_lab_event_EventBus
-    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
-    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
-    src_main_java_lab_storage_Storage ..> src_main_java_lab_storage_Item
-    src_main_java_lab_story_StoryEventListener --> src_main_java_lab_event_EventBus
-    src_main_java_lab_character_Character --> HealthStatus
+    src_main_java_lab_action_ActionService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_narrator_Narrator --> src_main_java_lab_output_Output
+    src_main_java_lab_loot_LootService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_fight_FightService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_fight_FightService --> Random
     src_main_java_lab_character_Character --> src_main_java_lab_location_Location
     src_main_java_lab_character_Character --> MovementProfile
-    src_main_java_lab_character_Character --> src_main_java_lab_event_EventBus
-    src_main_java_lab_character_Character --> src_main_java_lab_inventory_Inventory
+    src_main_java_lab_character_Character --> src_main_java_lab_storage_Storage
+    src_main_java_lab_character_Character --> Goal
     src_main_java_lab_character_Character ..> src_main_java_lab_location_Location
-    src_main_java_lab_character_Character ..> src_main_java_lab_inventory_Inventory
-    src_main_java_lab_character_Robinson --> Goal
-    src_main_java_lab_character_Robinson ..> src_main_java_lab_event_EventHandler
-    src_main_java_lab_character_RobinsonRelationPolicy --> src_main_java_lab_character_Character
-    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
-    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
-    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Item
+    src_main_java_lab_character_Character ..> src_main_java_lab_storage_Storage
+    src_main_java_lab_location_LootableLocation --> src_main_java_lab_storage_Storage
+    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Storage
     src_main_java_lab_location_Mountain --> src_main_java_lab_location_MountainTop
     src_main_java_lab_location_Mountain --> src_main_java_lab_location_Foothill
     src_main_java_lab_location_Mountain --> src_main_java_lab_location_OtherMountainSide
@@ -281,6 +292,3 @@ classDiagram
     src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
     src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_location_Location
     src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_event_EventBus
-    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item
-    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item
-    src_main_java_lab_inventory_Inventory ..> src_main_java_lab_storage_Item

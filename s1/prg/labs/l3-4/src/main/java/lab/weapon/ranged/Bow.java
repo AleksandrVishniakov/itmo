@@ -9,7 +9,6 @@ public class Bow extends Ranged {
 
   @Override
   public void attack(Character target) {
-    System.out.println(this + " выпускает стрелу в " + target);
     target.takeDamage(damage);
   }
 }

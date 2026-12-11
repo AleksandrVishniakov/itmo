@@ -9,7 +9,6 @@ public class Tesak extends Melee {
 
   @Override
   public void attack(Character target) {
-    System.out.println(this + " отрубает голову " + target);
     target.takeDamage(damage);
   }
 }
