@@ -27,7 +27,7 @@ public class FightService {
 
       turn(second, first);
       if (!mode.canContinue(first.character())) {
-        finish(first, second);
+        finish(second, first);
         return;
       }
     }

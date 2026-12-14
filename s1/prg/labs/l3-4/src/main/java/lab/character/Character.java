@@ -10,7 +10,7 @@ import lab.storage.Storage;
 
 public class Character {
   protected final String name;
-  protected int health=100;
+  protected int health = 100;
   protected Location location = null;
   protected MovementProfile movementProfile;
   protected final Storage inventory = new ItemStorage();
@@ -18,9 +18,6 @@ public class Character {
   protected Goal goal = null;
 
   public Character(String name, MovementProfile movementProfile) {
-    if (health <= 0) {
-      throw new IllegalArgumentException("Invalid health");
-    }
     this.name = name;
     this.movementProfile = movementProfile;
   }
