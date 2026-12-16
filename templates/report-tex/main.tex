@@ -50,6 +50,34 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 
+% Оформление кода
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codeblue}{RGB}{40, 80, 160}
+\definecolor{codegreen}{RGB}{50, 130, 80}
+\definecolor{codered}{RGB}{170, 65, 65}
+\definecolor{codegray}{RGB}{120, 120, 120}
+\definecolor{codebg}{RGB}{248, 248, 248}
+\definecolor{codeframe}{RGB}{210, 210, 210}
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codered},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=10pt,
+    frame=single,
+    rulecolor=\color{codeframe},
+    backgroundcolor=\color{codebg},
+    breaklines=true,
+    breakatwhitespace=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+\renewcommand{\lstlistingname}{Листинг}
+
 % Оформление списка источников
 \usepackage[
     backend=biber,
