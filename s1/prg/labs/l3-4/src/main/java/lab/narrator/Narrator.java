@@ -1,9 +1,13 @@
 package lab.narrator;
 
+import lab.action.GestureEvent;
 import lab.action.GoalChangedEvent;
 import lab.action.ShoutEvent;
+import lab.action.WantServeEvent;
 import lab.event.Subscribable;
 import lab.fight.AttackEvent;
+import lab.fight.CharacterKilledEvent;
+import lab.fight.CharacterKnockedOutEvent;
 import lab.fight.FightFinishedEvent;
 import lab.fight.FightStalemateEvent;
 import lab.fight.FightStartedEvent;
@@ -18,7 +22,7 @@ import lab.relation.RelationChangedEvent;
 
 public class Narrator {
   private final Output out;
-  
+
   public Narrator(Output output) {
     this.out = output;
   }
@@ -35,6 +39,10 @@ public class Narrator {
     events.subscribe(MissEvent.class, this::onMiss);
     events.subscribe(ShoutEvent.class, this::onShout);
     events.subscribe(SwimmingObservedEvent.class, this::onSwimmingObserve);
+    events.subscribe(CharacterKnockedOutEvent.class, this::onKnockedOut);
+    events.subscribe(CharacterKilledEvent.class, this::onKilled);
+    events.subscribe(GestureEvent.class, this::onGesture);
+    events.subscribe(WantServeEvent.class, this::onWantServe);
   }
 
   private void onMovement(MovementEvent e) {
@@ -49,7 +57,8 @@ public class Narrator {
     Double time1 = e.victimResult().time();
     Double time2 = e.pursuerResult().time();
 
-    out.linef("%s заметил, что %s переплыл в %.2f раз быстрее, чем %s", e.observer(), e.victimResult().character(), time2/time1, e.pursuerResult().character());    
+    out.linef("%s заметил, что %s переплыл в %.2f раз быстрее, чем %s", e.observer(), e.victimResult().character(),
+        time2 / time1, e.pursuerResult().character());
   }
 
   private void onGoalChange(GoalChangedEvent e) {
@@ -84,6 +93,22 @@ public class Narrator {
     out.linef("%s закричал", e.character());
   }
 
+  private void onKnockedOut(CharacterKnockedOutEvent e) {
+    out.linef("%s оглушён", e.victim());
+  }
+
+  private void onKilled(CharacterKilledEvent e) {
+    out.linef("%s убил %s на месте", e.killer(), e.victim());
+  }
+
+  private void onGesture(GestureEvent e) {
+    out.linef("%s делает знак %s: %s", e.character(), e.target(), e.gesture());
+  }
+
+  private void onWantServe(WantServeEvent e) {
+    out.linef("%s падает на колени, целует землю и ставит ногу %s себе на голову", e.servant(), e.master());
+  }
+
   private String verb(MovementType type) {
     return switch (type) {
       case WALK -> "идёт";
@@ -96,7 +121,7 @@ public class Narrator {
   }
 
   private String relation(Relation relation) {
-    return switch(relation) {
+    return switch (relation) {
       case HOSTILE -> "враждебно";
       case SCARED -> "напуганно";
       case WARY -> "с опаской";

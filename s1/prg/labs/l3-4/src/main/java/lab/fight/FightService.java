@@ -50,6 +50,12 @@ public class FightService {
   }
 
   private void finish(Fighter winner, Fighter loser) {
+    if (!loser.character().isAlive()) {
+      events.notify(new CharacterKilledEvent(winner.character(), loser.character()));
+    } else if (!loser.character().canAct()) {
+      events.notify(new CharacterKnockedOutEvent(winner.character(), loser.character()));
+    }
+    
     events.notify(new FightFinishedEvent(winner.character(), loser.character()));
   }
 }

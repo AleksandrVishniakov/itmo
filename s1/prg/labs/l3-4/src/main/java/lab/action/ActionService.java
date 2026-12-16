@@ -19,4 +19,12 @@ public class ActionService {
     character.setGoal(goal);
     events.notify(new GoalChangedEvent(character, goal));
   }
+
+  public void gesture(Character character, Character target, Gesture gesture) {
+    events.notify(new GestureEvent(character, target, gesture));
+  }
+
+  public void wantServe(Character servant, Character master) {
+    events.notify(new WantServeEvent(servant, master));
+  }
 }

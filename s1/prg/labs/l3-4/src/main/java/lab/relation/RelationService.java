@@ -16,9 +16,9 @@ public class RelationService {
   }
 
   public void setCharacters(List<Character> characters) {
-    for (Character character: characters) {
+    for (Character character : characters) {
       Map<Character, Relation> rel = new HashMap<>();
-      for (Character other: characters) {
+      for (Character other : characters) {
         if (!character.equals(other)) {
           rel.put(other, Relation.HOSTILE);
         }
@@ -29,6 +29,10 @@ public class RelationService {
   }
 
   public void changeRelation(Character character, Character target, Relation relation) {
+    if (this.relations.get(character).get(target) == relation) {
+      return;
+    }
+
     this.relations.get(character).put(target, relation);
     eventBus.notify(new RelationChangedEvent(character, target, relation));
   }

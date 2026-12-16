@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 
 import lab.action.ActionService;
+import lab.action.Gesture;
 import lab.character.Character;
 import lab.event.EventBus;
 import lab.event.ImmediateEventBus;
@@ -27,6 +28,8 @@ import lab.reaction.FearOfWinnerReaction;
 import lab.reaction.FriendshipOnRescueGoalReaction;
 import lab.reaction.Reaction;
 import lab.reaction.SwimmingObserveReaction;
+import lab.reaction.TrustOnGestureReaction;
+import lab.reaction.WantServeOnFriendshipReaction;
 import lab.relation.RelationService;
 import lab.storage.Item;
 import lab.weapon.firearm.Rifle;
@@ -98,11 +101,12 @@ public class Main {
     relationService.setCharacters(List.of(robinson, friday, bandit1, bandit2));
 
     List<Reaction> reactions = List.of(
-      new FriendshipOnRescueGoalReaction(robinson, friday, bus, relationService),
-      new FearOfShoutReaction(friday, bus, relationService),
-      new FearOfWinnerReaction(bandit2, bus, relationService),
-      new SwimmingObserveReaction(robinson, friday, bandit2, bus)
-    );
+        new FriendshipOnRescueGoalReaction(robinson, friday, bus, relationService),
+        new FearOfShoutReaction(friday, bus, relationService),
+        new FearOfWinnerReaction(bandit2, bus, relationService),
+        new SwimmingObserveReaction(robinson, friday, bandit2, bus),
+        new TrustOnGestureReaction(friday, bus, relationService),
+        new WantServeOnFriendshipReaction(friday, robinson, bus, actionService));
     reactions.forEach(Reaction::register);
 
     // ---------------- Start -------------------
@@ -130,17 +134,19 @@ public class Main {
     }
 
     actionService.shout(robinson);
+    actionService.gesture(robinson, friday, Gesture.TURN_BACK);
 
     fightService.fight(
-      new Fighter(robinson, robinson.getInventory().peek(Rifle.class).stock()),
-      new Fighter(bandit1, null),
-      FightMode.KNOCKOUT
-    );
+        new Fighter(robinson, robinson.getInventory().peek(Rifle.class).stock()),
+        new Fighter(bandit1, null),
+        FightMode.KNOCKOUT);
 
     fightService.fight(
-      new Fighter(robinson, robinson.getInventory().peek(Rifle.class)),
-      new Fighter(bandit2, bandit2.getInventory().peek(Bow.class)),
-      FightMode.DEATH
-    );
+        new Fighter(robinson, robinson.getInventory().peek(Rifle.class)),
+        new Fighter(bandit2, bandit2.getInventory().peek(Bow.class)),
+        FightMode.DEATH);
+
+    actionService.gesture(robinson, friday, Gesture.CALL_BACK);
+    actionService.gesture(robinson, friday, Gesture.CALM);
   }
 }
