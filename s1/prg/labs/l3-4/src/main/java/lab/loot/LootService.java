@@ -22,11 +22,11 @@ public class LootService {
     LootableLocation location = (LootableLocation) character.getLocation();
 
     if (!location.getStorage().has(type)) {
-      throw new IllegalStateException(character + " not found any " + type + " at "  + location);
+      throw new IllegalStateException(character + " not found any " + type + " at " + location);
     }
 
     List<T> items = location.getStorage().takeAll(type);
-    character.getInventory().putAll( (List<Item>) items);
+    character.getInventory().putAll((List<Item>) items);
 
     events.notify(new ItemsPickedUpEvent(character, location, items));
 
@@ -35,12 +35,25 @@ public class LootService {
 
   public <T extends Item> T take(Character character, Class<T> type) {
     if (!character.getInventory().has(type)) {
-      throw new IllegalStateException(character + " has not any " + type);     
+      throw new IllegalStateException(character + " has not any " + type);
     }
 
     T item = character.getInventory().take(type);
 
     events.notify(new ItemTakenEvent(character, item));
+
+    return item;
+  }
+
+  public <T extends Item> T transfer(Character from, Character to, Class<T> type) {
+    if (!from.getInventory().has(type)) {
+      throw new IllegalStateException(from + " has not any " + type);
+    }
+
+    T item = from.getInventory().take(type);
+    to.getInventory().put(item);
+
+    events.notify(new ItemTransferredEvent(from, to, item));
 
     return item;
   }

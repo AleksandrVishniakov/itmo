@@ -36,6 +36,7 @@ public class TrustOnGestureReaction extends Reaction {
       case CALL_BACK -> current == Relation.SCARED ? Relation.WARY : current;
       case CALM -> current == Relation.WARY ? Relation.FRIENDLY : current;
       case TURN_BACK, FOLLOW -> current;
+      default -> current;
     };
   }
 }

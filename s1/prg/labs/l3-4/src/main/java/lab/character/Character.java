@@ -14,6 +14,7 @@ public class Character {
   protected Location location = null;
   protected MovementProfile movementProfile;
   protected final Storage inventory = new ItemStorage();
+  protected int yearsAlone = 0;
 
   protected Goal goal = null;
 
@@ -27,6 +28,16 @@ public class Character {
       throw new IllegalArgumentException("damage must not be negative");
     }
     health = Math.max(0, health - damage);
+  }
+
+  public void heal(int amount) {
+    if (amount < 0) {
+      throw new IllegalArgumentException("heal amount must not be negative");
+    }
+    if (!isAlive()) {
+      throw new IllegalStateException(name + " is dead");
+    }
+    health = Math.min(100, health + amount);
   }
 
   public void setGoal(Goal goal) {
@@ -63,6 +74,17 @@ public class Character {
 
   public Storage getInventory() {
     return inventory;
+  }
+
+  public int getYearsAlone() {
+    return yearsAlone;
+  }
+
+  public void setYearsAlone(int yearsAlone) {
+    if (yearsAlone < 0) {
+      throw new IllegalArgumentException("years must not be negative");
+    }
+    this.yearsAlone = yearsAlone;
   }
 
   @Override

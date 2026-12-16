@@ -1,524 +1,405 @@
 classDiagram
-    direction TB
-
-    namespace event {
-        class Event {
-            <<interface>>
-        }
-        class EventHandler~E~ {
-            <<interface>>
-            +handle(event: E) void
-        }
-        class Subscribable {
-            <<interface>>
-            +subscribe(type: Class~E~, handler: EventHandler~E~) void
-        }
-        class Notifiable {
-            <<interface>>
-            +notify(event: Event) void
-        }
-        class EventBus {
-            <<interface>>
-        }
-        class ImmediateEventBus {
-            -subscriptions: List~Subscription~
-            +subscribe(type: Class~E~, handler: EventHandler~E~) void
-            +notify(event: Event) void
-        }
-        class Subscription {
-            <<record>>
-            +type: Class~Event~
-            +handler: EventHandler~Event~
-        }
+    class src_main_java_lab_output_ConsoleOutput {
+        +line(text: String) void
+        +linef(format: String) void
     }
-
-    namespace storage {
-        class Item {
-            <<interface>>
-        }
-        class Storage {
-            <<interface>>
-            +put(item: Item) void
-            +putAll(itemsToAdd: List~Item~) void
-            +has(type: Class~T~) boolean
-            +peek(type: Class~T~) T
-            +take(type: Class~T~) T
-            +takeAll(type: Class~T~) List~T~
-        }
-        class ItemStorage {
-            -items: Map~Class~Item~, List~Item~~
-        }
+    class src_main_java_lab_output_Output {
+        +line(text: String) void
+        +linef(format: String) void
     }
-
-    namespace weapon {
-        class Weapon {
-            <<abstract>>
-            #name: String
-            #damage: int
-            #accuracy: double
-            +attack(target: Character)* void
-            +getAccuracy() double
-            +equals(o: Object) boolean
-            +hashCode() int
-            +toString() String
-        }
-        class Firearm {
-            <<abstract>>
-        }
-        class Melee {
-            <<abstract>>
-        }
-        class Ranged {
-            <<abstract>>
-        }
-        class Rifle {
-            -stock: RifleStock
-            +attack(target: Character) void
-            +stock() RifleStock
-        }
-        class RifleStock {
-            +attack(target: Character) void
-        }
-        class Tesak {
-            +attack(target: Character) void
-        }
-        class Fists {
-            +attack(target: Character) void
-        }
-        class Bow {
-            +attack(target: Character) void
-        }
+    class src_main_java_lab_reaction_FearOfGunshotReaction {
+        +actions: src_main_java_lab_action_ActionService
+        -confused: boolean
+        +FearOfGunshotReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, actions: src_main_java_lab_action_ActionService)
+        +register() void
     }
-
-    namespace character {
-        class Character {
-            #name: String
-            #health: int
-            #location: Location
-            #movementProfile: MovementProfile
-            #inventory: Storage
-            #goal: Goal
-            +takeDamage(damage: int) void
-            +setGoal(goal: Goal) void
-            +canAct() boolean
-            +isAlive() boolean
-            +getLocation() Location
-            +setLocation(location: Location) void
-            +getMovementProfile() MovementProfile
-            +getInventory() Storage
-            +equals(o: Object) boolean
-            +hashCode() int
-            +toString() String
-        }
+    class src_main_java_lab_reaction_FollowReaction {
+        +master: src_main_java_lab_character_Character
+        +movement: src_main_java_lab_movement_MovementService
+        -following: boolean
+        +FollowReaction(character: src_main_java_lab_character_Character, master: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, movement: src_main_java_lab_movement_MovementService)
+        +register() void
     }
-
-    namespace goal {
-        class Goal {
-            <<enumeration>>
-            RESCUE_FRIDAY
-            -text: String
-            +toString() String
-        }
+    class src_main_java_lab_reaction_Reaction {
+        +bus: src_main_java_lab_event_EventBus
+        +character: src_main_java_lab_character_Character
+        +Reaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus)
+        +register() void
     }
-
-    namespace action {
-        class ActionService {
-            -events: Notifiable
-            +shout(character: Character) void
-            +assignGoal(character: Character, goal: Goal) void
-        }
-        class ShoutEvent {
-            <<record>>
-            +character: Character
-        }
-        class GoalChangedEvent {
-            <<record>>
-            +character: Character
-            +goal: Goal
-        }
+    class src_main_java_lab_reaction_SwimmingObserveReaction {
+        +victim: src_main_java_lab_character_Character
+        +pursuer: src_main_java_lab_character_Character
+        -victimTime: Double
+        -pursuerTime: Double
+        -reported: boolean
+        +SwimmingObserveReaction(observer: src_main_java_lab_character_Character, victim: src_main_java_lab_character_Character, pursuer: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus)
+        +register() void
     }
-
-    namespace loot {
-        class LootService {
-            -events: Notifiable
-            +pickUp(character: Character, type: Class~T~) List~T~
-            +take(character: Character, type: Class~T~) T
-        }
-        class ItemsPickedUpEvent {
-            <<record>>
-            +character: Character
-            +from: Location
-            +items: List~Item~
-        }
-        class ItemTakenEvent {
-            <<record>>
-            +character: Character
-            +item: Item
-        }
+    class src_main_java_lab_reaction_WantServeOnFriendshipReaction {
+        +master: src_main_java_lab_character_Character
+        +actions: src_main_java_lab_action_ActionService
+        -sworn: boolean
+        +WantServeOnFriendshipReaction(character: src_main_java_lab_character_Character, master: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, actions: src_main_java_lab_action_ActionService)
+        +register() void
     }
-
-    namespace relation {
-        class Relation {
-            <<enumeration>>
-            HOSTILE
-            SCARED
-            WARY
-            FRIENDLY
-        }
-        class RelationService {
-            -relations: Map~Character, Map~Character, Relation~~
-            -eventBus: EventBus
-            +setCharacters(characters: List~Character~) void
-            +changeRelation(character: Character, target: Character, relation: Relation) void
-            +getRelation(character: Character, target: Character) Relation
-        }
-        class RelationChangedEvent {
-            <<record>>
-            +character: Character
-            +target: Character
-            +relation: Relation
-        }
+    class src_main_java_lab_reaction_FearOfWinnerReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +FearOfWinnerReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
     }
-
-    namespace fight {
-        class FightMode {
-            <<enumeration>>
-            KNOCKOUT
-            DEATH
-            -healthLimit: int
-            +canContinue(character: Character) boolean
-        }
-        class Fighter {
-            <<record>>
-            +character: Character
-            +weapon: Weapon
-        }
-        class FightService {
-            -MAX_ROUNDS: int$
-            -events: Notifiable
-            -random: Random
-            +fight(first: Fighter, second: Fighter, mode: FightMode) void
-            -turn(attacker: Fighter, target: Fighter) void
-            -finish(winner: Fighter, loser: Fighter) void
-        }
-        class FightStartedEvent {
-            <<record>>
-            +first: Character
-            +second: Character
-        }
-        class FightFinishedEvent {
-            <<record>>
-            +winner: Character
-            +loser: Character
-        }
-        class FightStalemateEvent {
-            <<record>>
-            +first: Character
-            +second: Character
-        }
-        class AttackEvent {
-            <<record>>
-            +attacker: Character
-            +weapon: Weapon
-            +target: Character
-        }
-        class MissEvent {
-            <<record>>
-            +attacker: Character
-            +weapon: Weapon
-        }
+    class src_main_java_lab_reaction_HearVoiceReaction {
+        +actions: src_main_java_lab_action_ActionService
+        +HearVoiceReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, actions: src_main_java_lab_action_ActionService)
+        +register() void
     }
-
-    namespace location {
-        class Location {
-            <<abstract>>
-            -name: String
-            +getName() String
-            +equals(o: Object) boolean
-            +hashCode() int
-            +toString() String
-        }
-        class Shore
-        class Bay
-        class Slope
-        class MountainTop
-        class OtherMountainSide
-        class LootableLocation {
-            <<abstract>>
-            -storage: Storage
-            +getStorage() Storage
-        }
-        class Foothill
-        class Mountain {
-            -top: MountainTop
-            -foothill: Foothill
-            -otherSide: OtherMountainSide
-            -name: String
-            +top() MountainTop
-            +foothill() Foothill
-            +otherSide() OtherMountainSide
-            +equals(o: Object) boolean
-            +hashCode() int
-            +toString() String
-        }
+    class src_main_java_lab_reaction_SurpriseOnBeheadReaction {
+        +actions: src_main_java_lab_action_ActionService
+        +SurpriseOnBeheadReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, actions: src_main_java_lab_action_ActionService)
+        +register() void
     }
-
-    namespace movement {
-        class MovementType {
-            <<enumeration>>
-            WALK
-            RUN
-            SWIM
-            RUN_DOWNSTAIRS
-            GO_DOWN
-            CLIMB_UP
-        }
-        class MovementProfile {
-            <<record>>
-            +walkingSpeed: Double
-            +runningSpeed: Double
-            +swimmingSpeed: Double
-            +getSpeed(type: MovementType) Double
-        }
-        class Route {
-            <<record>>
-            +from: Location
-            +to: Location
-            +distance: double
-            +type: MovementType
-        }
-        class MovementEvent {
-            <<record>>
-            +character: Character
-            +from: Location
-            +to: Location
-            +timeElapsed: double
-            +type: MovementType
-        }
-        class RouteNotFoundException {
-            <<checked exception>>
-            -from: Location
-            -to: Location
-            +getMessage() String
-        }
-        class MovementService {
-            <<interface>>
-            +move(character: Character, destination: Location) double
-            +connect(from: Location, to: Location, distance: int, type: MovementType) void
-            +connectBoth(from: Location, to: Location, distance: int, type: MovementType) void
-        }
-        class GraphMovementService {
-            -graph: Map~Location, List~Route~~
-            -eventBus: EventBus
-            +move(character: Character, destination: Location) double
-            -getRoute(from: Location, to: Location) Route
-        }
+    class src_main_java_lab_reaction_FearOfShoutReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +FearOfShoutReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
     }
-
-    namespace reaction {
-        class Reaction {
-            <<abstract>>
-            #bus: EventBus
-            #character: Character
-            +register()* void
-        }
-        class FearOfShoutReaction {
-            -relations: RelationService
-            +register() void
-        }
-        class FearOfWinnerReaction {
-            -relations: RelationService
-            +register() void
-        }
-        class FriendshipOnRescueGoalReaction {
-            -relations: RelationService
-            -victim: Character
-            +register() void
-        }
-        class SwimmingObserveReaction {
-            -victim: Character
-            -pursuer: Character
-            -victimTime: Double
-            -pursuerTime: Double
-            -reported: boolean
-            +register() void
-        }
-        class SwimmingObservedEvent {
-            <<record>>
-            +observer: Character
-            +victimResult: SwimmingResult
-            +pursuerResult: SwimmingResult
-        }
-        class SwimmingResult {
-            <<record>>
-            +character: Character
-            +time: double
-        }
+    class src_main_java_lab_reaction_ShakeOnApproachReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +actions: src_main_java_lab_action_ActionService
+        +ShakeOnApproachReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService, actions: src_main_java_lab_action_ActionService)
+        +register() void
     }
-
-    namespace output {
-        class Output {
-            <<interface>>
-            +line(text: String) void
-            +linef(format: String, args: Object[]) void
-        }
-        class ConsoleOutput {
-            +line(text: String) void
-            +linef(format: String, args: Object[]) void
-        }
+    class src_main_java_lab_reaction_TrustOnGestureReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +TrustOnGestureReaction(character: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
+        +next(current: Relation, gesture: Gesture) Relation
     }
-
-    namespace narrator {
-        class Narrator {
-            -out: Output
-            +register(events: Subscribable) void
-            -verb(type: MovementType) String
-            -relation(relation: Relation) String
-        }
+    class src_main_java_lab_reaction_FriendshipOnRescueGoalReaction {
+        +relations: src_main_java_lab_relation_RelationService
+        +victim: src_main_java_lab_character_Character
+        +FriendshipOnRescueGoalReaction(character: src_main_java_lab_character_Character, victim: src_main_java_lab_character_Character, bus: src_main_java_lab_event_EventBus, relations: src_main_java_lab_relation_RelationService)
+        +register() void
     }
-
-    %% ========== Наследование ==========
-    Subscribable <|-- EventBus
-    Notifiable <|-- EventBus
-
-    Location <|-- Shore
-    Location <|-- Bay
-    Location <|-- Slope
-    Location <|-- MountainTop
-    Location <|-- OtherMountainSide
-    Location <|-- LootableLocation
-    LootableLocation <|-- Foothill
-
-    Weapon <|-- Firearm
-    Weapon <|-- Melee
-    Weapon <|-- Ranged
-    Firearm <|-- Rifle
-    Melee <|-- RifleStock
-    Melee <|-- Tesak
-    Melee <|-- Fists
-    Ranged <|-- Bow
-
-    Reaction <|-- FearOfShoutReaction
-    Reaction <|-- FearOfWinnerReaction
-    Reaction <|-- FriendshipOnRescueGoalReaction
-    Reaction <|-- SwimmingObserveReaction
-
-    Exception <|-- RouteNotFoundException
-
-    %% ========== Реализация интерфейсов ==========
-    EventBus <|.. ImmediateEventBus
-    MovementService <|.. GraphMovementService
-    Storage <|.. ItemStorage
-    Item <|.. Weapon
-    Output <|.. ConsoleOutput
-
-    Event <|.. MovementEvent
-    Event <|.. ShoutEvent
-    Event <|.. GoalChangedEvent
-    Event <|.. ItemsPickedUpEvent
-    Event <|.. ItemTakenEvent
-    Event <|.. RelationChangedEvent
-    Event <|.. FightStartedEvent
-    Event <|.. FightFinishedEvent
-    Event <|.. FightStalemateEvent
-    Event <|.. AttackEvent
-    Event <|.. MissEvent
-    Event <|.. SwimmingObservedEvent
-
-    %% ========== Композиция (вложенные классы и части) ==========
-    ImmediateEventBus *-- Subscription
-    SwimmingObservedEvent *-- SwimmingResult
-    Character *-- ItemStorage
-    LootableLocation *-- ItemStorage
-    Rifle *-- RifleStock
-    Mountain *-- MountainTop
-    Mountain *-- Foothill
-    Mountain *-- OtherMountainSide
-
-    %% ========== Агрегация (хранение коллекций) ==========
-    ItemStorage o-- Item
-    GraphMovementService o-- Route
-    RelationService o-- Character
-
-    %% ========== Ассоциации (поля) ==========
-    Character --> Storage
-    Character --> Location
-    Character --> MovementProfile
-    Character --> Goal
-    LootableLocation --> Storage
-    Fighter --> Character
-    Fighter --> Weapon
-    Route --> Location
-    Route --> MovementType
-    Subscription --> Event
-    Subscription --> EventHandler
-    Reaction --> EventBus
-    Reaction --> Character
-    FearOfShoutReaction --> RelationService
-    FearOfWinnerReaction --> RelationService
-    FriendshipOnRescueGoalReaction --> RelationService
-    FriendshipOnRescueGoalReaction --> Character
-    SwimmingObserveReaction --> Character
-    RelationService --> EventBus
-    GraphMovementService --> EventBus
-    ActionService --> Notifiable
-    LootService --> Notifiable
-    FightService --> Notifiable
-    Narrator --> Output
-
-    %% ========== Зависимости (использование в методах) ==========
-    Subscribable ..> Event
-    Subscribable ..> EventHandler
-    Notifiable ..> Event
-    EventHandler ..> Event
-    Weapon ..> Character
-    FightMode ..> Character
-    MovementProfile ..> MovementType
-    MovementService ..> Character
-    MovementService ..> Location
-    MovementService ..> RouteNotFoundException
-    GraphMovementService ..> MovementEvent
-    GraphMovementService ..> RouteNotFoundException
-    GraphMovementService ..> MovementProfile
-    GraphMovementService ..> Character
-    RelationService ..> Relation
-    RelationService ..> RelationChangedEvent
-    ActionService ..> ShoutEvent
-    ActionService ..> GoalChangedEvent
-    ActionService ..> Goal
-    LootService ..> LootableLocation
-    LootService ..> ItemsPickedUpEvent
-    LootService ..> ItemTakenEvent
-    LootService ..> Item
-    FightService ..> Fighter
-    FightService ..> FightMode
-    FightService ..> FightStartedEvent
-    FightService ..> FightFinishedEvent
-    FightService ..> FightStalemateEvent
-    FightService ..> AttackEvent
-    FightService ..> MissEvent
-    Fighter ..> Fists
-    FearOfShoutReaction ..> ShoutEvent
-    FearOfShoutReaction ..> Relation
-    FearOfWinnerReaction ..> FightFinishedEvent
-    FearOfWinnerReaction ..> Relation
-    FriendshipOnRescueGoalReaction ..> GoalChangedEvent
-    FriendshipOnRescueGoalReaction ..> Goal
-    FriendshipOnRescueGoalReaction ..> Relation
-    SwimmingObserveReaction ..> MovementEvent
-    SwimmingObserveReaction ..> MovementType
-    SwimmingObserveReaction ..> SwimmingObservedEvent
-    Narrator ..> Subscribable
-    Narrator ..> MovementEvent
-    Narrator ..> RelationChangedEvent
-    Narrator ..> GoalChangedEvent
-    Narrator ..> ItemsPickedUpEvent
-    Narrator ..> FightStartedEvent
-    Narrator ..> FightFinishedEvent
-    Narrator ..> FightStalemateEvent
-    Narrator ..> AttackEvent
-    Narrator ..> MissEvent
-    Narrator ..> ShoutEvent
-    Narrator ..> SwimmingObservedEvent
-    Narrator ..> MovementType
-    Narrator ..> Relation
+    class src_main_java_lab_relation_RelationService {
+        +relations: Map~src_main_java_lab_character_Character, Map<Character, Relation>~
+        -eventBus: src_main_java_lab_event_EventBus
+        +RelationService(eventBus: src_main_java_lab_event_EventBus)
+        +setCharacters(characters: List~src_main_java_lab_character_Character~) void
+        +changeRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character, relation: Relation) void
+        +getRelation(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) Relation
+    }
+    class src_main_java_lab_action_ActionService {
+        +events: src_main_java_lab_event_Notifiable
+        +ActionService(events: src_main_java_lab_event_Notifiable)
+        +shout(character: src_main_java_lab_character_Character) void
+        +assignGoal(character: src_main_java_lab_character_Character, goal: Goal) void
+        +gesture(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character, gesture: Gesture) void
+        +wantServe(servant: src_main_java_lab_character_Character, master: src_main_java_lab_character_Character) void
+        +recover(character: src_main_java_lab_character_Character, amount: int) void
+        +notFire(character: src_main_java_lab_character_Character) void
+        +aim(attacker: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) void
+        +confuse(character: src_main_java_lab_character_Character) void
+        +approach(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) void
+        +shake(character: src_main_java_lab_character_Character) void
+        +speak(speaker: src_main_java_lab_character_Character, listener: src_main_java_lab_character_Character) void
+        +hearVoice(listener: src_main_java_lab_character_Character) void
+        +behead(executioner: src_main_java_lab_character_Character, victim: src_main_java_lab_character_Character) void
+        +surprise(character: src_main_java_lab_character_Character, target: src_main_java_lab_character_Character) void
+        +inspect(inspector: src_main_java_lab_character_Character, body: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_event_Subscribable {
+        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
+    }
+    class src_main_java_lab_event_Notifiable {
+        +notify(event: src_main_java_lab_event_Event) void
+    }
+    class src_main_java_lab_event_Event {
+    }
+    class src_main_java_lab_event_ImmediateEventBus {
+        +subscriptions: List~Subscription~
+        +subscribe(type: Class~E~, handler: src_main_java_lab_event_EventHandler~E~) void
+        +notify(event: src_main_java_lab_event_Event) void
+    }
+    class src_main_java_lab_event_EventBus {
+    }
+    class src_main_java_lab_event_EventHandler~Event~ {
+        +handle(event: E) void
+    }
+    class src_main_java_lab_narrator_Narrator {
+        +out: src_main_java_lab_output_Output
+        +phrases: src_main_java_lab_narrator_Phrases
+        +Narrator(output: src_main_java_lab_output_Output, phrases: src_main_java_lab_narrator_Phrases)
+        +register(events: src_main_java_lab_event_Subscribable) void
+        +onMovement(e: MovementEvent) void
+        +onRelationChange(e: RelationChangedEvent) void
+        +onSwimmingObserve(e: SwimmingObservedEvent) void
+        +onGoalChange(e: GoalChangedEvent) void
+        +onItemPickUp(e: ItemsPickedUpEvent) void
+        +onFightStart(e: FightStartedEvent) void
+        +onFightFinish(e: FightFinishedEvent) void
+        +onAttack(e: AttackEvent) void
+        +onMiss(e: MissEvent) void
+        +onStalemate(e: FightStalemateEvent) void
+        +onShout(e: ShoutEvent) void
+        +onKnockedOut(e: CharacterKnockedOutEvent) void
+        +onKilled(e: CharacterKilledEvent) void
+        +onGesture(e: GestureEvent) void
+        +onWantServe(e: WantServeEvent) void
+        +onRecovered(e: CharacterRecoveredEvent) void
+        +onItemTransferred(e: ItemTransferredEvent) void
+        +onGunshot(e: GunshotEvent) void
+        +onNotFire(e: NotFireEvent) void
+        +onApproach(e: ApproachEvent) void
+        +onShake(e: ShakeEvent) void
+        +onSpeech(e: SpeechEvent) void
+        +onHumanVoice(e: HumanVoiceHeardEvent) void
+        +onAim(e: AimEvent) void
+        +onConfused(e: ConfusedEvent) void
+        +onBehead(e: BeheadEvent) void
+        +onSurprised(e: SurprisedEvent) void
+        +onBodyInspected(e: BodyInspectedEvent) void
+        +verb(type: MovementType) String
+        +relation(relation: Relation) String
+    }
+    class src_main_java_lab_narrator_Phrases {
+        +random: Random
+        +Phrases(random: Random)
+        +pick() String
+    }
+    class src_main_java_lab_loot_Head {
+        +owner: src_main_java_lab_character_Character
+        +Head(owner: src_main_java_lab_character_Character)
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_loot_LootService {
+        +events: src_main_java_lab_event_Notifiable
+        +LootService(events: src_main_java_lab_event_Notifiable)
+        +pickUp(character: src_main_java_lab_character_Character, type: Class~T~) List~T~
+        +take(character: src_main_java_lab_character_Character, type: Class~T~) T
+        +transfer(from: src_main_java_lab_character_Character, to: src_main_java_lab_character_Character, type: Class~T~) T
+    }
+    class src_main_java_lab_fight_FightService {
+        +MAX_ROUNDS: int
+        +events: src_main_java_lab_event_Notifiable
+        +random: Random
+        +FightService(events: src_main_java_lab_event_Notifiable, random: Random)
+        +fight(first: Fighter, second: Fighter, mode: FightMode) void
+        +turn(attacker: Fighter, target: Fighter) void
+        +finish(winner: Fighter, loser: Fighter) void
+    }
+    class src_main_java_lab_storage_Item {
+    }
+    class src_main_java_lab_storage_ItemStorage {
+        +items: Map~Class<? extends Item>, List<Item>~
+        +put(item: src_main_java_lab_storage_Item) void
+        +putAll(itemsToAdd: List~src_main_java_lab_storage_Item~) void
+        +has(type: Class~T~) boolean
+        +peek(type: Class~T~) T
+        +take(type: Class~T~) T
+        +takeAll(type: Class~T~) List~T~
+    }
+    class src_main_java_lab_storage_Storage {
+        +put(item: src_main_java_lab_storage_Item) void
+        +putAll(itemsToAdd: List~src_main_java_lab_storage_Item~) void
+        +has(type: Class~T~) boolean
+        +peek(type: Class~T~) T
+        +take(type: Class~T~) T
+        +takeAll(type: Class~T~) List~T~
+    }
+    class src_main_java_lab_character_Character {
+        +name: String
+        -health: int
+        -location: src_main_java_lab_location_Location
+        -movementProfile: MovementProfile
+        +inventory: src_main_java_lab_storage_Storage
+        -yearsAlone: int
+        -goal: Goal
+        +Character(name: String, movementProfile: MovementProfile)
+        +takeDamage(damage: int) void
+        +heal(amount: int) void
+        +setGoal(goal: Goal) void
+        +canAct() boolean
+        +isAlive() boolean
+        +getName() String
+        +getHealth() int
+        +getLocation() src_main_java_lab_location_Location
+        +setLocation(location: src_main_java_lab_location_Location) void
+        +getMovementProfile() MovementProfile
+        +getInventory() src_main_java_lab_storage_Storage
+        +getYearsAlone() int
+        +setYearsAlone(yearsAlone: int) void
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_location_MountainTop {
+        +MountainTop(name: String)
+    }
+    class src_main_java_lab_location_Shore {
+        +Shore(name: String)
+    }
+    class src_main_java_lab_location_Bay {
+        +Bay(name: String)
+    }
+    class src_main_java_lab_location_LootableLocation {
+        +storage: src_main_java_lab_storage_Storage
+        +LootableLocation(name: String)
+        +getStorage() src_main_java_lab_storage_Storage
+    }
+    class src_main_java_lab_location_Mountain {
+        -top: src_main_java_lab_location_MountainTop
+        -foothill: src_main_java_lab_location_Foothill
+        -otherSide: src_main_java_lab_location_OtherMountainSide
+        -name: String
+        +Mountain(name: String)
+        +top() src_main_java_lab_location_MountainTop
+        +foothill() src_main_java_lab_location_Foothill
+        +otherSide() src_main_java_lab_location_OtherMountainSide
+        +toString() String
+        +equals(o: Object) boolean
+        +hashCode() int
+    }
+    class src_main_java_lab_location_Slope {
+        +Slope(name: String)
+    }
+    class src_main_java_lab_location_OtherMountainSide {
+        +OtherMountainSide(name: String)
+    }
+    class src_main_java_lab_location_Location {
+        +name: String
+        +Location(name: String)
+        +getName() String
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_location_Foothill {
+        +Foothill(name: String)
+    }
+    class src_main_java_lab_location_Forest {
+        +Forest(name: String)
+    }
+    class src_main_java_lab_weapon_melee_Fists {
+        +Fists()
+        +attack(target: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_weapon_melee_RifleStock {
+        +RifleStock(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_weapon_melee_Tesak {
+        +Tesak(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_weapon_melee_Melee {
+        +Melee(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_firearm_Rifle {
+        -stock: src_main_java_lab_weapon_melee_RifleStock
+        +Rifle(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+        +stock() src_main_java_lab_weapon_melee_RifleStock
+    }
+    class src_main_java_lab_weapon_firearm_Firearm {
+        +Firearm(name: String, damage: int, accuracy: double)
+        +isLoud() boolean
+    }
+    class src_main_java_lab_weapon_ranged_Ranged {
+        +Ranged(name: String, damage: int, accuracy: double)
+    }
+    class src_main_java_lab_weapon_ranged_Bow {
+        +Bow(damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+    }
+    class src_main_java_lab_weapon_Weapon {
+        -name: String
+        -damage: int
+        -accuracy: double
+        +Weapon(name: String, damage: int, accuracy: double)
+        +attack(target: src_main_java_lab_character_Character) void
+        +isLoud() boolean
+        +getAccuracy() double
+        +equals(o: Object) boolean
+        +hashCode() int
+        +toString() String
+    }
+    class src_main_java_lab_weapon_Quiver {
+        +toString() String
+    }
+    class src_main_java_lab_movement_RouteNotFoundException {
+        +from: src_main_java_lab_location_Location
+        +to: src_main_java_lab_location_Location
+        +RouteNotFoundException(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location)
+        +getFrom() src_main_java_lab_location_Location
+        +getTo() src_main_java_lab_location_Location
+        +getMessage() String
+    }
+    class src_main_java_lab_movement_GraphMovementService {
+        +graph: Map~src_main_java_lab_location_Location, List<Route>~
+        -eventBus: src_main_java_lab_event_EventBus
+        +GraphMovementService(eventBus: src_main_java_lab_event_EventBus)
+        +move(character: src_main_java_lab_character_Character, destination: src_main_java_lab_location_Location) double
+        +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +getRoute(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location) Route
+    }
+    class src_main_java_lab_movement_MovementService {
+        +move(character: src_main_java_lab_character_Character, destination: src_main_java_lab_location_Location) double
+        +connect(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+        +connectBoth(from: src_main_java_lab_location_Location, to: src_main_java_lab_location_Location, distance: int, type: MovementType) void
+    }
+    class src_main_java_lab_Main {
+        +main(args: String[]) void
+    }
+    src_main_java_lab_reaction_FearOfGunshotReaction --> src_main_java_lab_action_ActionService
+    src_main_java_lab_reaction_FollowReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_FollowReaction --> src_main_java_lab_movement_MovementService
+    src_main_java_lab_reaction_Reaction --> src_main_java_lab_event_EventBus
+    src_main_java_lab_reaction_Reaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_SwimmingObserveReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_SwimmingObserveReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_WantServeOnFriendshipReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_reaction_WantServeOnFriendshipReaction --> src_main_java_lab_action_ActionService
+    src_main_java_lab_reaction_FearOfWinnerReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_HearVoiceReaction --> src_main_java_lab_action_ActionService
+    src_main_java_lab_reaction_SurpriseOnBeheadReaction --> src_main_java_lab_action_ActionService
+    src_main_java_lab_reaction_FearOfShoutReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_ShakeOnApproachReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_ShakeOnApproachReaction --> src_main_java_lab_action_ActionService
+    src_main_java_lab_reaction_TrustOnGestureReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_FriendshipOnRescueGoalReaction --> src_main_java_lab_relation_RelationService
+    src_main_java_lab_reaction_FriendshipOnRescueGoalReaction --> src_main_java_lab_character_Character
+    src_main_java_lab_relation_RelationService --> src_main_java_lab_character_Character
+    src_main_java_lab_relation_RelationService --> src_main_java_lab_event_EventBus
+    src_main_java_lab_action_ActionService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_narrator_Narrator --> src_main_java_lab_output_Output
+    src_main_java_lab_narrator_Narrator --> src_main_java_lab_narrator_Phrases
+    src_main_java_lab_narrator_Phrases --> Random
+    src_main_java_lab_loot_Head --> src_main_java_lab_character_Character
+    src_main_java_lab_loot_LootService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_fight_FightService --> src_main_java_lab_event_Notifiable
+    src_main_java_lab_fight_FightService --> Random
+    src_main_java_lab_character_Character --> src_main_java_lab_location_Location
+    src_main_java_lab_character_Character --> MovementProfile
+    src_main_java_lab_character_Character --> src_main_java_lab_storage_Storage
+    src_main_java_lab_character_Character --> Goal
+    src_main_java_lab_character_Character ..> src_main_java_lab_location_Location
+    src_main_java_lab_character_Character ..> src_main_java_lab_storage_Storage
+    src_main_java_lab_location_LootableLocation --> src_main_java_lab_storage_Storage
+    src_main_java_lab_location_LootableLocation ..> src_main_java_lab_storage_Storage
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_MountainTop
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_Foothill
+    src_main_java_lab_location_Mountain --> src_main_java_lab_location_OtherMountainSide
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_MountainTop
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_Foothill
+    src_main_java_lab_location_Mountain ..> src_main_java_lab_location_OtherMountainSide
+    src_main_java_lab_weapon_firearm_Rifle --> src_main_java_lab_weapon_melee_RifleStock
+    src_main_java_lab_weapon_firearm_Rifle ..> src_main_java_lab_weapon_melee_RifleStock
+    src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
+    src_main_java_lab_movement_RouteNotFoundException ..> src_main_java_lab_location_Location
+    src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_location_Location
+    src_main_java_lab_movement_GraphMovementService --> src_main_java_lab_event_EventBus

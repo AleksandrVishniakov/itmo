@@ -18,11 +18,16 @@ public abstract class Weapon implements Item {
 
   public abstract void attack(Character target);
 
+  public boolean isLoud() {
+    return false;
+  }
+
   public double getAccuracy() {
     return accuracy;
   }
 
-  @Override public boolean equals(Object o) {
+  @Override
+  public boolean equals(Object o) {
     if (this == o) {
       return true;
     }

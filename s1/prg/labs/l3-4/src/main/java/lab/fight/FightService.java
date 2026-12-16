@@ -8,7 +8,7 @@ public class FightService {
   private final static int MAX_ROUNDS = 20;
 
   private final Notifiable events;
-  private final Random random;  
+  private final Random random;
 
   public FightService(Notifiable events, Random random) {
     this.events = events;
@@ -40,6 +40,10 @@ public class FightService {
       return;
     }
 
+    if (attacker.weapon().isLoud()) {
+      events.notify(new GunshotEvent(attacker.character(), attacker.weapon()));
+    }
+
     if (random.nextDouble() > attacker.weapon().getAccuracy()) {
       events.notify(new MissEvent(attacker.character(), attacker.weapon()));
       return;
@@ -55,7 +59,7 @@ public class FightService {
     } else if (!loser.character().canAct()) {
       events.notify(new CharacterKnockedOutEvent(winner.character(), loser.character()));
     }
-    
+
     events.notify(new FightFinishedEvent(winner.character(), loser.character()));
   }
 }
