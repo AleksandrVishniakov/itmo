@@ -1,0 +1,798 @@
+classDiagram
+    direction TB
+
+    namespace event {
+        class Event {
+            <<interface>>
+        }
+        class EventHandler~E~ {
+            <<interface>>
+            +handle(event: E) void
+        }
+        class Subscribable {
+            <<interface>>
+            +subscribe(type: Class~E~, handler: EventHandler~E~) void
+        }
+        class Notifiable {
+            <<interface>>
+            +notify(event: Event) void
+        }
+        class EventBus {
+            <<interface>>
+        }
+        class ImmediateEventBus {
+            -subscriptions: List~Subscription~
+            +subscribe(type: Class~E~, handler: EventHandler~E~) void
+            +notify(event: Event) void
+        }
+        class Subscription {
+            <<record>>
+            +type: Class~Event~
+            +handler: EventHandler~Event~
+        }
+    }
+
+    namespace storage {
+        class Item {
+            <<interface>>
+        }
+        class Storage {
+            <<interface>>
+            +put(item: Item) void
+            +putAll(itemsToAdd: List~Item~) void
+            +has(type: Class~T~) boolean
+            +peek(type: Class~T~) T
+            +take(type: Class~T~) T
+            +takeAll(type: Class~T~) List~T~
+        }
+        class ItemStorage {
+            -items: Map~Class, Item[]~
+            +put(item: Item) void
+            +putAll(itemsToAdd: List~Item~) void
+            +has(type: Class~T~) boolean
+            +peek(type: Class~T~) T
+            +take(type: Class~T~) T
+            +takeAll(type: Class~T~) List~T~
+        }
+    }
+
+    namespace weapon {
+        class Weapon {
+            <<abstract>>
+            #name: String
+            #damage: int
+            #accuracy: double
+            +attack(target: Character)* void
+            +isLoud() boolean
+            +getAccuracy() double
+            +equals(o: Object) boolean
+            +hashCode() int
+            +toString() String
+        }
+        class Firearm {
+            <<abstract>>
+            +isLoud() boolean
+        }
+        class Melee {
+            <<abstract>>
+        }
+        class Ranged {
+            <<abstract>>
+        }
+        class Rifle {
+            -stock: RifleStock
+            +attack(target: Character) void
+            +stock() RifleStock
+        }
+        class RifleStock {
+            +attack(target: Character) void
+        }
+        class Tesak {
+            +attack(target: Character) void
+        }
+        class Fists {
+            +attack(target: Character) void
+        }
+        class Bow {
+            +attack(target: Character) void
+        }
+        class Quiver {
+            +toString() String
+        }
+    }
+
+    namespace character {
+        class Character {
+            #name: String
+            #health: int
+            #location: Location
+            #movementProfile: MovementProfile
+            #inventory: Storage
+            #yearsAlone: int
+            #goal: Goal
+            +takeDamage(damage: int) void
+            +heal(amount: int) void
+            +setGoal(goal: Goal) void
+            +canAct() boolean
+            +isAlive() boolean
+            +getName() String
+            +getHealth() int
+            +getLocation() Location
+            +setLocation(location: Location) void
+            +getMovementProfile() MovementProfile
+            +getInventory() Storage
+            +getYearsAlone() int
+            +setYearsAlone(yearsAlone: int) void
+            +equals(o: Object) boolean
+            +hashCode() int
+            +toString() String
+        }
+    }
+
+    namespace goal {
+        class Goal {
+            <<enumeration>>
+            RESCUE_FRIDAY
+            SERVE_ROBINSON
+            -text: String
+            +toString() String
+        }
+    }
+
+    namespace action {
+        class ActionService {
+            -events: Notifiable
+            +shout(character: Character) void
+            +assignGoal(character: Character, goal: Goal) void
+            +gesture(character: Character, target: Character, gesture: Gesture) void
+            +wantServe(servant: Character, master: Character) void
+            +recover(character: Character, amount: int) void
+            +notFire(character: Character) void
+            +aim(attacker: Character, target: Character) void
+            +confuse(character: Character) void
+            +approach(character: Character, target: Character) void
+            +shake(character: Character) void
+            +speak(speaker: Character, listener: Character) void
+            +hearVoice(listener: Character) void
+            +behead(executioner: Character, victim: Character) void
+            +surprise(character: Character, target: Character) void
+            +inspect(inspector: Character, body: Character) void
+        }
+        class Gesture {
+            <<enumeration>>
+            TURN_BACK
+            CALL_BACK
+            CALM
+            FOLLOW
+            SMILE
+            HELP_UP
+            TOUCH_SHOULDER
+            POINT_AT
+            ASK_WEAPON
+            ASK_PERMISSION
+            ALLOW
+            WARN_DANGER
+            -text: String
+            +toString() String
+        }
+        class ShoutEvent {
+            <<record>>
+            +character: Character
+        }
+        class GoalChangedEvent {
+            <<record>>
+            +character: Character
+            +goal: Goal
+        }
+        class GestureEvent {
+            <<record>>
+            +character: Character
+            +target: Character
+            +gesture: Gesture
+        }
+        class WantServeEvent {
+            <<record>>
+            +servant: Character
+            +master: Character
+        }
+        class CharacterRecoveredEvent {
+            <<record>>
+            +character: Character
+        }
+        class NotFireEvent {
+            <<record>>
+            +character: Character
+        }
+        class AimEvent {
+            <<record>>
+            +attacker: Character
+            +target: Character
+        }
+        class ConfusedEvent {
+            <<record>>
+            +character: Character
+        }
+        class ApproachEvent {
+            <<record>>
+            +character: Character
+            +target: Character
+        }
+        class ShakeEvent {
+            <<record>>
+            +character: Character
+        }
+        class SpeechEvent {
+            <<record>>
+            +speaker: Character
+            +listener: Character
+        }
+        class HumanVoiceHeardEvent {
+            <<record>>
+            +listener: Character
+            +years: int
+        }
+        class BeheadEvent {
+            <<record>>
+            +executioner: Character
+            +victim: Character
+        }
+        class SurprisedEvent {
+            <<record>>
+            +character: Character
+            +target: Character
+        }
+        class BodyInspectedEvent {
+            <<record>>
+            +inspector: Character
+            +body: Character
+        }
+    }
+
+    namespace loot {
+        class Head {
+            -owner: Character
+            +equals(o: Object) boolean
+            +hashCode() int
+            +toString() String
+        }
+        class LootService {
+            -events: Notifiable
+            +pickUp(character: Character, type: Class~T~) List~T~
+            +take(character: Character, type: Class~T~) T
+            +transfer(from: Character, to: Character, type: Class~T~) T
+        }
+        class ItemsPickedUpEvent {
+            <<record>>
+            +character: Character
+            +from: Location
+            +items: List~Item~
+        }
+        class ItemTakenEvent {
+            <<record>>
+            +character: Character
+            +item: Item
+        }
+        class ItemTransferredEvent {
+            <<record>>
+            +from: Character
+            +to: Character
+            +item: Item
+        }
+    }
+
+    namespace relation {
+        class Relation {
+            <<enumeration>>
+            HOSTILE
+            SCARED
+            WARY
+            FRIENDLY
+        }
+        class RelationService {
+            -relations: Map~Character, Map~
+            -eventBus: EventBus
+            +setCharacters(characters: List~Character~) void
+            +changeRelation(character: Character, target: Character, relation: Relation) void
+            +getRelation(character: Character, target: Character) Relation
+        }
+        class RelationChangedEvent {
+            <<record>>
+            +character: Character
+            +target: Character
+            +relation: Relation
+        }
+    }
+
+    namespace fight {
+        class FightMode {
+            <<enumeration>>
+            KNOCKOUT
+            DEATH
+            -healthLimit: int
+            +canContinue(character: Character) boolean
+        }
+        class Fighter {
+            <<record>>
+            +character: Character
+            +weapon: Weapon
+        }
+        class FightService {
+            -MAX_ROUNDS: int$
+            -events: Notifiable
+            -random: Random
+            +fight(first: Fighter, second: Fighter, mode: FightMode) void
+            -turn(attacker: Fighter, target: Fighter) void
+            -finish(winner: Fighter, loser: Fighter) void
+        }
+        class FightStartedEvent {
+            <<record>>
+            +first: Character
+            +second: Character
+        }
+        class FightFinishedEvent {
+            <<record>>
+            +winner: Character
+            +loser: Character
+        }
+        class FightStalemateEvent {
+            <<record>>
+            +first: Character
+            +second: Character
+        }
+        class AttackEvent {
+            <<record>>
+            +attacker: Character
+            +weapon: Weapon
+            +target: Character
+        }
+        class MissEvent {
+            <<record>>
+            +attacker: Character
+            +weapon: Weapon
+        }
+        class GunshotEvent {
+            <<record>>
+            +shooter: Character
+            +weapon: Weapon
+        }
+        class CharacterKilledEvent {
+            <<record>>
+            +killer: Character
+            +victim: Character
+        }
+        class CharacterKnockedOutEvent {
+            <<record>>
+            +attacker: Character
+            +victim: Character
+        }
+    }
+
+    namespace location {
+        class Location {
+            <<abstract>>
+            -name: String
+            +getName() String
+            +equals(o: Object) boolean
+            +hashCode() int
+            +toString() String
+        }
+        class Shore
+        class Bay
+        class Slope
+        class Forest
+        class MountainTop
+        class OtherMountainSide
+        class LootableLocation {
+            <<abstract>>
+            -storage: Storage
+            +getStorage() Storage
+        }
+        class Foothill
+        class Mountain {
+            -top: MountainTop
+            -foothill: Foothill
+            -otherSide: OtherMountainSide
+            -name: String
+            +top() MountainTop
+            +foothill() Foothill
+            +otherSide() OtherMountainSide
+            +equals(o: Object) boolean
+            +hashCode() int
+            +toString() String
+        }
+    }
+
+    namespace movement {
+        class MovementType {
+            <<enumeration>>
+            WALK
+            RUN
+            SWIM
+            RUN_DOWNSTAIRS
+            GO_DOWN
+            CLIMB_UP
+        }
+        class MovementProfile {
+            <<record>>
+            +walkingSpeed: Double
+            +runningSpeed: Double
+            +swimmingSpeed: Double
+            +getSpeed(type: MovementType) Double
+        }
+        class Route {
+            <<record>>
+            +from: Location
+            +to: Location
+            +distance: double
+            +type: MovementType
+        }
+        class MovementEvent {
+            <<record>>
+            +character: Character
+            +from: Location
+            +to: Location
+            +timeElapsed: double
+            +type: MovementType
+        }
+        class RouteNotFoundException {
+            <<checked exception>>
+            -from: Location
+            -to: Location
+            +getFrom() Location
+            +getTo() Location
+            +getMessage() String
+        }
+        class MovementService {
+            <<interface>>
+            +move(character: Character, destination: Location) double
+            +connect(from: Location, to: Location, distance: int, type: MovementType) void
+            +connectBoth(from: Location, to: Location, distance: int, type: MovementType) void
+        }
+        class GraphMovementService {
+            -graph: Map~Location, Route[]~
+            -eventBus: EventBus
+            +move(character: Character, destination: Location) double
+            +connect(from: Location, to: Location, distance: int, type: MovementType) void
+            +connectBoth(from: Location, to: Location, distance: int, type: MovementType) void
+            -getRoute(from: Location, to: Location) Route
+        }
+    }
+
+    namespace reaction {
+        class Reaction {
+            <<abstract>>
+            #bus: EventBus
+            #character: Character
+            +register()* void
+        }
+        class FearOfShoutReaction {
+            +register() void
+            -relations: RelationService
+        }
+        class FearOfWinnerReaction {
+            +register() void
+            -relations: RelationService
+        }
+        class FriendshipOnRescueGoalReaction {
+            +register() void
+            -relations: RelationService
+            -victim: Character
+        }
+        class TrustOnGestureReaction {
+            +register() void
+            -relations: RelationService
+            -next(current: Relation, gesture: Gesture) Relation
+        }
+        class ShakeOnApproachReaction {
+            +register() void
+            -relations: RelationService
+            -actions: ActionService
+        }
+        class WantServeOnFriendshipReaction {
+            +register() void
+            -master: Character
+            -actions: ActionService
+            -sworn: boolean
+        }
+        class FearOfGunshotReaction {
+            +register() void
+            -actions: ActionService
+            -confused: boolean
+        }
+        class HearVoiceReaction {
+            +register() void
+            -actions: ActionService
+        }
+        class SurpriseOnBeheadReaction {
+            +register() void
+            -actions: ActionService
+        }
+        class FollowReaction {
+            +register() void
+            -master: Character
+            -movement: MovementService
+            -following: boolean
+        }
+        class SwimmingObserveReaction {
+            +register() void
+            -victim: Character
+            -pursuer: Character
+            -victimTime: Double
+            -pursuerTime: Double
+            -reported: boolean
+        }
+        class SwimmingObservedEvent {
+            <<record>>
+            +observer: Character
+            +victimResult: SwimmingResult
+            +pursuerResult: SwimmingResult
+        }
+        class SwimmingResult {
+            <<record>>
+            +character: Character
+            +time: double
+        }
+    }
+
+    namespace output {
+        class Output {
+            <<interface>>
+            +line(text: String) void
+            +linef(format: String, args: Object[]) void
+        }
+        class ConsoleOutput {
+            +line(text: String) void
+            +linef(format: String, args: Object[]) void
+        }
+    }
+
+    namespace narrator {
+        class Phrases {
+            -random: Random
+            +pick(variants: String[]) String
+        }
+        class Narrator {
+            -out: Output
+            -phrases: Phrases
+            +register(events: Subscribable) void
+            -onMovement(e: MovementEvent) void
+            -onRelationChange(e: RelationChangedEvent) void
+            -onSwimmingObserve(e: SwimmingObservedEvent) void
+            -onGoalChange(e: GoalChangedEvent) void
+            -onItemPickUp(e: ItemsPickedUpEvent) void
+            -onItemTransferred(e: ItemTransferredEvent) void
+            -onFightStart(e: FightStartedEvent) void
+            -onFightFinish(e: FightFinishedEvent) void
+            -onStalemate(e: FightStalemateEvent) void
+            -onAttack(e: AttackEvent) void
+            -onMiss(e: MissEvent) void
+            -onGunshot(e: GunshotEvent) void
+            -onKnockedOut(e: CharacterKnockedOutEvent) void
+            -onKilled(e: CharacterKilledEvent) void
+            -onShout(e: ShoutEvent) void
+            -onGesture(e: GestureEvent) void
+            -onWantServe(e: WantServeEvent) void
+            -onRecovered(e: CharacterRecoveredEvent) void
+            -onNotFire(e: NotFireEvent) void
+            -onAim(e: AimEvent) void
+            -onConfused(e: ConfusedEvent) void
+            -onApproach(e: ApproachEvent) void
+            -onShake(e: ShakeEvent) void
+            -onSpeech(e: SpeechEvent) void
+            -onHumanVoice(e: HumanVoiceHeardEvent) void
+            -onBehead(e: BeheadEvent) void
+            -onSurprised(e: SurprisedEvent) void
+            -onBodyInspected(e: BodyInspectedEvent) void
+            -verb(type: MovementType) String
+            -relation(relation: Relation) String
+        }
+    }
+
+    
+    %% ========== Наследование ==========
+    Subscribable <|-- EventBus
+    Notifiable <|-- EventBus
+
+    Location <|-- Shore
+    Location <|-- Bay
+    Location <|-- Slope
+    Location <|-- Forest
+    Location <|-- MountainTop
+    Location <|-- OtherMountainSide
+    Location <|-- LootableLocation
+    LootableLocation <|-- Foothill
+
+    Weapon <|-- Firearm
+    Weapon <|-- Melee
+    Weapon <|-- Ranged
+    Firearm <|-- Rifle
+    Melee <|-- RifleStock
+    Melee <|-- Tesak
+    Melee <|-- Fists
+    Ranged <|-- Bow
+
+    Reaction <|-- FearOfShoutReaction
+    Reaction <|-- FearOfWinnerReaction
+    Reaction <|-- FriendshipOnRescueGoalReaction
+    Reaction <|-- TrustOnGestureReaction
+    Reaction <|-- ShakeOnApproachReaction
+    Reaction <|-- WantServeOnFriendshipReaction
+    Reaction <|-- FearOfGunshotReaction
+    Reaction <|-- HearVoiceReaction
+    Reaction <|-- SurpriseOnBeheadReaction
+    Reaction <|-- FollowReaction
+    Reaction <|-- SwimmingObserveReaction
+
+    Exception <|-- RouteNotFoundException
+
+    %% ========== Реализация интерфейсов ==========
+    EventBus <|.. ImmediateEventBus
+    MovementService <|.. GraphMovementService
+    Storage <|.. ItemStorage
+    Item <|.. Weapon
+    Item <|.. Quiver
+    Item <|.. Head
+    Output <|.. ConsoleOutput
+
+    Event <|.. MovementEvent
+    Event <|.. SwimmingObservedEvent
+    Event <|.. RelationChangedEvent
+    Event <|.. ShoutEvent
+    Event <|.. GoalChangedEvent
+    Event <|.. GestureEvent
+    Event <|.. WantServeEvent
+    Event <|.. CharacterRecoveredEvent
+    Event <|.. NotFireEvent
+    Event <|.. AimEvent
+    Event <|.. ConfusedEvent
+    Event <|.. ApproachEvent
+    Event <|.. ShakeEvent
+    Event <|.. SpeechEvent
+    Event <|.. HumanVoiceHeardEvent
+    Event <|.. BeheadEvent
+    Event <|.. SurprisedEvent
+    Event <|.. BodyInspectedEvent
+    Event <|.. ItemsPickedUpEvent
+    Event <|.. ItemTakenEvent
+    Event <|.. ItemTransferredEvent
+    Event <|.. FightStartedEvent
+    Event <|.. FightFinishedEvent
+    Event <|.. FightStalemateEvent
+    Event <|.. AttackEvent
+    Event <|.. MissEvent
+    Event <|.. GunshotEvent
+    Event <|.. CharacterKilledEvent
+    Event <|.. CharacterKnockedOutEvent
+
+    %% ========== Композиция (вложенные классы и части) ==========
+    ImmediateEventBus *-- Subscription
+    SwimmingObservedEvent *-- SwimmingResult
+    Character *-- ItemStorage
+    LootableLocation *-- ItemStorage
+    Rifle *-- RifleStock
+    Mountain *-- MountainTop
+    Mountain *-- Foothill
+    Mountain *-- OtherMountainSide
+
+    %% ========== Агрегация (хранение коллекций и ссылок) ==========
+    ItemStorage o-- Item
+    GraphMovementService o-- Route
+    RelationService o-- Character
+    Head o-- Character
+
+    %% ========== Ассоциации (поля) ==========
+    Character --> Storage
+    Character --> Location
+    Character --> MovementProfile
+    Character --> Goal
+    LootableLocation --> Storage
+    Fighter --> Character
+    Fighter --> Weapon
+    Route --> Location
+    Route --> MovementType
+    Subscription --> Event
+    Subscription --> EventHandler
+    Reaction --> EventBus
+    Reaction --> Character
+    FearOfShoutReaction --> RelationService
+    FearOfWinnerReaction --> RelationService
+    FriendshipOnRescueGoalReaction --> RelationService
+    FriendshipOnRescueGoalReaction --> Character
+    TrustOnGestureReaction --> RelationService
+    ShakeOnApproachReaction --> RelationService
+    ShakeOnApproachReaction --> ActionService
+    WantServeOnFriendshipReaction --> Character
+    WantServeOnFriendshipReaction --> ActionService
+    FearOfGunshotReaction --> ActionService
+    HearVoiceReaction --> ActionService
+    SurpriseOnBeheadReaction --> ActionService
+    FollowReaction --> Character
+    FollowReaction --> MovementService
+    SwimmingObserveReaction --> Character
+    RelationService --> EventBus
+    GraphMovementService --> EventBus
+    ActionService --> Notifiable
+    LootService --> Notifiable
+    FightService --> Notifiable
+    Narrator --> Output
+    Narrator --> Phrases
+
+    %% ========== Зависимости (использование в методах) ==========
+    Subscribable ..> Event
+    Subscribable ..> EventHandler
+    Notifiable ..> Event
+    EventHandler ..> Event
+    Weapon ..> Character
+    FightMode ..> Character
+    MovementProfile ..> MovementType
+    MovementService ..> Character
+    MovementService ..> Location
+    MovementService ..> RouteNotFoundException
+    GraphMovementService ..> MovementEvent
+    GraphMovementService ..> RouteNotFoundException
+    GraphMovementService ..> MovementProfile
+    GraphMovementService ..> Character
+    RelationService ..> Relation
+    RelationService ..> RelationChangedEvent
+    ActionService ..> Gesture
+    ActionService ..> Goal
+    ActionService ..> Head
+    ActionService ..> ShoutEvent
+    ActionService ..> GoalChangedEvent
+    ActionService ..> GestureEvent
+    ActionService ..> WantServeEvent
+    ActionService ..> CharacterRecoveredEvent
+    ActionService ..> NotFireEvent
+    ActionService ..> AimEvent
+    ActionService ..> ConfusedEvent
+    ActionService ..> ApproachEvent
+    ActionService ..> ShakeEvent
+    ActionService ..> SpeechEvent
+    ActionService ..> HumanVoiceHeardEvent
+    ActionService ..> BeheadEvent
+    ActionService ..> SurprisedEvent
+    ActionService ..> BodyInspectedEvent
+    LootService ..> LootableLocation
+    LootService ..> Item
+    LootService ..> ItemsPickedUpEvent
+    LootService ..> ItemTakenEvent
+    LootService ..> ItemTransferredEvent
+    FightService ..> Fighter
+    FightService ..> FightMode
+    FightService ..> FightStartedEvent
+    FightService ..> FightFinishedEvent
+    FightService ..> FightStalemateEvent
+    FightService ..> AttackEvent
+    FightService ..> MissEvent
+    FightService ..> GunshotEvent
+    FightService ..> CharacterKilledEvent
+    FightService ..> CharacterKnockedOutEvent
+    Fighter ..> Fists
+    FearOfShoutReaction ..> ShoutEvent
+    FearOfShoutReaction ..> Relation
+    FearOfWinnerReaction ..> FightFinishedEvent
+    FearOfWinnerReaction ..> Relation
+    FriendshipOnRescueGoalReaction ..> GoalChangedEvent
+    FriendshipOnRescueGoalReaction ..> Goal
+    FriendshipOnRescueGoalReaction ..> Relation
+    TrustOnGestureReaction ..> GestureEvent
+    TrustOnGestureReaction ..> Gesture
+    TrustOnGestureReaction ..> Relation
+    ShakeOnApproachReaction ..> ApproachEvent
+    ShakeOnApproachReaction ..> Relation
+    WantServeOnFriendshipReaction ..> RelationChangedEvent
+    WantServeOnFriendshipReaction ..> Relation
+    WantServeOnFriendshipReaction ..> Goal
+    FearOfGunshotReaction ..> GunshotEvent
+    HearVoiceReaction ..> SpeechEvent
+    SurpriseOnBeheadReaction ..> BeheadEvent
+    FollowReaction ..> GestureEvent
+    FollowReaction ..> Gesture
+    FollowReaction ..> MovementEvent
+    FollowReaction ..> RouteNotFoundException
+    SwimmingObserveReaction ..> MovementEvent
+    SwimmingObserveReaction ..> MovementType
+    SwimmingObserveReaction ..> SwimmingObservedEvent
+    Narrator ..> Subscribable
+    Narrator ..> MovementType
+    Narrator ..> Relation
