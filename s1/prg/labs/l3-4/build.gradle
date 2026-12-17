@@ -13,3 +13,9 @@ plugins {
 application {
  mainClass = 'lab.Main'
 }
+
+java {
+ toolchain {
+  languageVersion = JavaLanguageVersion.of(21)
+ }
+}
