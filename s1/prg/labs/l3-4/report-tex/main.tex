@@ -1,0 +1,178 @@
+\documentclass[12pt,a4paper]{extarticle}
+
+% Поддержка кириллицы и шрифтов
+\usepackage{fontspec}
+\usepackage{polyglossia}
+
+\setdefaultlanguage{russian}
+\setmainfont{DejaVu Serif}
+\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}
+
+% Отступы и полуторный интервал
+\usepackage{geometry}
+\geometry{
+    left=3cm,
+    right=1.5cm,
+    top=2cm,
+    bottom=2cm
+}
+
+\usepackage{indentfirst}
+\usepackage{setspace}
+\onehalfspacing
+
+% Работа с таблицами
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{array}
+\renewcommand{\arraystretch}{1.2}
+
+% Подписи и ссылки
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+]{hyperref}
+
+\usepackage{caption}
+\captionsetup{
+    font={small,it}
+}
+
+% Управление расположением объектов
+\usepackage{float}
+
+% Вставка кратинок
+\usepackage{graphicx}
+
+% Расширенные математические символы
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Оформление кода
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codeblue}{RGB}{40, 80, 160}
+\definecolor{codegreen}{RGB}{50, 130, 80}
+\definecolor{codered}{RGB}{170, 65, 65}
+\definecolor{codegray}{RGB}{120, 120, 120}
+\definecolor{codebg}{RGB}{248, 248, 248}
+\definecolor{codeframe}{RGB}{210, 210, 210}
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codered},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=10pt,
+    frame=single,
+    rulecolor=\color{codeframe},
+    backgroundcolor=\color{codebg},
+    breaklines=true,
+    breakatwhitespace=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+\renewcommand{\lstlistingname}{Листинг}
+
+% Офромление цитаты
+\usepackage{mdframed}
+\newmdenv[
+    topline=false,
+    bottomline=false,
+    rightline=false,
+    leftline=true,
+    linecolor=black,
+    linewidth=2pt,
+    innerleftmargin=12pt,
+    innerrightmargin=4pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+    skipabove=10pt,
+    skipbelow=10pt
+]{literaryquote}
+
+% Оформление списка источников
+\usepackage[
+    backend=biber,
+    style=numeric,
+    sorting=none
+]{biblatex}
+
+\addbibresource{references.bib}
+
+% Дополнительные команды
+\newcommand{\currentyear}{\number\year}
+
+% Титульный лист
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение высшего образования «Национальный исследовательский университет ИТМО»\\
+        Факультет программной инженерии и компьютерной техники
+
+        \vfill
+
+		\begin{spacing}{1.8}
+            {\Large
+                Программирование
+
+                \textbf{Лабораторная работа №3-4}
+
+                \textbf{«Создание объектной модели по предложенному тексту»}
+
+                \vspace{0.5cm}
+
+                Вариант №2865.
+            }
+        \end{spacing}
+
+        \vfill
+    \end{center}
+
+    \begin{flushright}
+        Выполнил:\\
+        Вишняков Александр Сергеевич\\
+        группа Р3110
+        
+        \vspace{0.5cm}
+
+        Проверил:\\
+        Барсуков М.А.
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        Санкт-Петербург, \currentyear
+    \end{center}
+\end{titlepage}
+
+% Оглавление
+\tableofcontents
+\clearpage
+
+% Задание
+\input{chapters/task}
+
+% Основная часть
+\input{chapters/diagram}
+\input{chapters/code}
+\input{chapters/ai}
+
+% Заключение
+\input{chapters/conclusion}
+
+% Список использованных источников
+\nocite{*}
+\printbibliography[
+    title={Список использованных источников},
+    heading=bibintoc
+]
+
+
+\end{document}

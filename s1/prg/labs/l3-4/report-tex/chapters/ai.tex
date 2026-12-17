@@ -1,0 +1,148 @@
+\section{Создание классов при помощи ИИ}
+
+\begin{literaryquote}
+\setlength{\parindent}{0pt}
+\text{[[Текст задания]]}
+
+На языке Java реализуй пакет lab.inventory - инвентарь для хранения различных предметов
+персонажами. Найди все действия персонажей, связанные с хранением предметов и реализуй
+необходимые методы.
+\end{literaryquote}
+
+
+\subsection{Реализация ChatGPT}
+Файл Item.java
+
+\begin{lstlisting}[language=Java, caption={Файл Item.java}]
+public record Item(String name) {
+    public Item {
+        Objects.requireNonNull(name, "Название предмета не может быть null");
+
+        if (name.isBlank()) {
+            throw new IllegalArgumentException(
+                "Название предмета не может быть пустым"
+            );
+        }
+    }
+}
+\end{lstlisting}
+
+
+Файл Inventory.java
+
+\begin{lstlisting}[language=Java, caption={Файл Inventory.java}]
+package lab.inventory;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+public class Inventory {
+
+    private final Map<Item, Integer> items = new LinkedHashMap<>();
+
+    public void add(Item item) {
+        add(item, 1);
+    }
+
+    public void add(Item item, int quantity) {
+        Objects.requireNonNull(item, "Предмет не может быть null");
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                "Количество должно быть положительным"
+            );
+        }
+
+        items.merge(item, quantity, Math::addExact);
+    }
+
+    public void remove(Item item) {
+        remove(item, 1);
+    }
+
+    public void remove(Item item, int quantity) {
+        Objects.requireNonNull(item, "Предмет не может быть null");
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                "Количество должно быть положительным"
+            );
+        }
+
+        int current = getQuantity(item);
+
+        if (current < quantity) {
+            throw new IllegalStateException(
+                "Недостаточно предметов: " + item.name()
+            );
+        }
+
+        if (current == quantity) {
+            items.remove(item);
+        } else {
+            items.put(item, current - quantity);
+        }
+    }
+
+    public void transferTo(
+            Inventory target,
+            Item item,
+            int quantity) {
+
+        Objects.requireNonNull(target, "Целевой инвентарь не может быть null");
+
+        if (target == this) {
+            throw new IllegalArgumentException(
+                "Нельзя передать предмет самому себе"
+            );
+        }
+
+        if (quantity <= 0 || getQuantity(item) < quantity) {
+            throw new IllegalStateException(
+                "Невозможно передать предмет: " + item.name()
+            );
+        }
+
+        target.add(item, quantity);
+
+        remove(item, quantity);
+    }
+
+    public boolean contains(Item item) {
+        return getQuantity(item) > 0;
+    }
+
+    public int getQuantity(Item item) {
+        Objects.requireNonNull(item, "Предмет не может быть null");
+        return items.getOrDefault(item, 0);
+    }
+
+    public int size() {
+        return items.values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
+    public boolean isEmpty() {
+        return items.isEmpty();
+    }
+
+    public Map<Item, Integer> getItems() {
+        return Collections.unmodifiableMap(
+                new LinkedHashMap<>(items)
+        );
+    }
+
+    public void clear() {
+        items.clear();
+    }
+
+    @Override
+    public String toString() {
+        return "Inventory" + items;
+    }
+}
+\end{lstlisting}
+
